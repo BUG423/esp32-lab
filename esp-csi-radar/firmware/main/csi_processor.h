@@ -23,6 +23,8 @@ typedef struct {
     float motion_energy;                        ///< aggregated motion energy
     float baseline;                             ///< adaptive empty-room baseline
     float presence_score;                       ///< 0..1, higher = more confident presence
+    bool  calibrating;
+    bool  stale;
     bool  present;                              ///< hard presence decision
     float breath_bpm;                           ///< estimated breathing rate (0 if unknown)
     int   sample_count;                         ///< frames processed since boot

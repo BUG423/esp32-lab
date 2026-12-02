@@ -12,45 +12,10 @@ class RGB:
         self.np.write()
     
     def fade_in_out(self, color, wait):
-        for i in range(0, 4 * 256, 8):
-            for j in range(self.n):
-                if (i // 256) % 2 == 0:
-                    val = i & 0xff
-                else:
-                    val = 255 - (i & 0xff)
-                    if color == 'red':
-                        self.np[j] = (val, 0, 0)
-                    elif color == 'green':
-                        self.np[j] = (0, val, 0)
-                    elif color == 'blue':
-                        self.np[j] = (0, 0, val)
-                    elif color == 'purple':
-                        self.np[j] = (val, 0, val)
-                    elif color == 'yellow':
-                        self.np[j] = (val, val, 0)
-                    elif color == 'teal':
-                        self.np[j] = (0, val, val)
-                    elif color == 'white':
-                        self.np[j] = (val, val, val)
-                    self.np.write()
+        colors = {'red': (1,0,0), 'green': (0,1,0), 'blue': (0,0,1),
+                  'purple': (1,0,1), 'yellow': (1,1,0), 'teal': (0,1,1), 'white': (1,1,1)}
+        if color not in colors or wait < 0:
+            raise ValueError("invalid color or delay")
+        for level in list(range(0, 256, 8)) + list(range(255, -1, -8)) + [0]:
+            self.set_color(*(level * channel for channel in colors[color]))
             time.sleep_ms(wait)
-
-
-
-# 测试代码
-# rgb = RGB(14)
-# rgb.set_color(255, 0, 0)
-# time.sleep(1)
-# rgb.set_color(0, 255, 0)
-# time.sleep(1)
-# rgb.set_color(0, 0, 255)
-# time.sleep(1)
-# rgb.set_color(255, 255, 255)
-# time.sleep(1)
-# rgb.set_color(0, 0, 0)
-# time.sleep(1)
-# rgb.fade_in_out('red', 10)
-# time.sleep(1)
-# rgb.fade_in_out('green', 10)
-# time.sleep(1)
-# rgb.fade_in_out('blue', 10)

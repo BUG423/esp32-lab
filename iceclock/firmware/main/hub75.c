@@ -1,6 +1,7 @@
 #include "hub75.h"
 
 #include <stdbool.h>
+#include <stdatomic.h>
 #include <string.h>
 
 #include "driver/gpio.h"
@@ -18,10 +19,10 @@
 static const char *TAG = "hub75";
 
 static hub75_color_t s_frames[2][PANEL_HEIGHT][PANEL_WIDTH];
-static volatile int s_front_index;
-static volatile int s_back_index = 1;
-static volatile bool s_swap_pending;
-static volatile uint8_t s_brightness = CONFIG_ICECLOCK_DAY_BRIGHTNESS;
+static int s_front_index;
+static atomic_int s_back_index = 1;
+static atomic_bool s_swap_pending;
+static _Atomic(uint8_t) s_brightness = CONFIG_ICECLOCK_DAY_BRIGHTNESS;
 static portMUX_TYPE s_frame_lock = portMUX_INITIALIZER_UNLOCKED;
 
 static const int s_pins[] = {
@@ -30,7 +31,10 @@ static const int s_pins[] = {
     CONFIG_ICECLOCK_PIN_G2, CONFIG_ICECLOCK_PIN_B2,
     CONFIG_ICECLOCK_PIN_A, CONFIG_ICECLOCK_PIN_B,
     CONFIG_ICECLOCK_PIN_C, CONFIG_ICECLOCK_PIN_D,
-    CONFIG_ICECLOCK_PIN_E, CONFIG_ICECLOCK_PIN_LAT,
+#if CONFIG_ICECLOCK_PANEL_HEIGHT_64
+    CONFIG_ICECLOCK_PIN_E,
+#endif
+    CONFIG_ICECLOCK_PIN_LAT,
     CONFIG_ICECLOCK_PIN_OE, CONFIG_ICECLOCK_PIN_CLK,
 };
 
@@ -38,6 +42,14 @@ static bool pins_are_valid(void)
 {
     const size_t pin_count = sizeof(s_pins) / sizeof(s_pins[0]);
     for (size_t i = 0; i < pin_count; ++i) {
+#if CONFIG_ICECLOCK_DS3231_ENABLE
+        if (s_pins[i] == CONFIG_ICECLOCK_I2C_SDA_GPIO || s_pins[i] == CONFIG_ICECLOCK_I2C_SCL_GPIO) {
+            ESP_LOGE(TAG, "HUB75/RTC GPIO conflict"); return false;
+        }
+#endif
+#if CONFIG_ICECLOCK_CHIME_ENABLE
+        if (s_pins[i] == CONFIG_ICECLOCK_CHIME_GPIO) { ESP_LOGE(TAG, "HUB75/chime GPIO conflict"); return false; }
+#endif
         if (!GPIO_IS_VALID_OUTPUT_GPIO(s_pins[i])) {
             ESP_LOGE(TAG, "GPIO %d cannot be used as an output", s_pins[i]);
             return false;
@@ -135,11 +147,6 @@ esp_err_t hub75_init(void)
 
     uint64_t pin_mask = 0;
     for (size_t i = 0; i < sizeof(s_pins) / sizeof(s_pins[0]); ++i) {
-#if CONFIG_ICECLOCK_PANEL_HEIGHT_32
-        if (s_pins[i] == CONFIG_ICECLOCK_PIN_E) {
-            continue;
-        }
-#endif
         pin_mask |= 1ULL << s_pins[i];
     }
 

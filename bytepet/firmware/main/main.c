@@ -13,6 +13,7 @@
 #include "wifi_manager.h"
 #include "web_server.h"
 #include "button.h"
+#include "display.h"
 
 static const char *TAG = "main";
 
@@ -22,14 +23,13 @@ void app_main(void)
 
     /* NVS first: pet state lives there */
     esp_err_t err = nvs_flash_init();
-    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        ESP_ERROR_CHECK(nvs_flash_erase());
-        err = nvs_flash_init();
-    }
+    /* Preserve existing NVS on errors; recovery must be explicitly requested. */
     ESP_ERROR_CHECK(err);
 
     ESP_ERROR_CHECK(pet_init());
     ESP_ERROR_CHECK(button_init());
+    esp_err_t display_err = display_start();
+    if (display_err != ESP_OK) ESP_LOGW(TAG, "OLED unavailable: %s", esp_err_to_name(display_err));
 
     ESP_ERROR_CHECK(wifi_manager_start());
 

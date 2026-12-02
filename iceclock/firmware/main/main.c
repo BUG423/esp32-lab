@@ -58,11 +58,7 @@ static void chime_once(void) {}
 static void nvs_init(void)
 {
     esp_err_t result = nvs_flash_init();
-    if (result == ESP_ERR_NVS_NO_FREE_PAGES ||
-        result == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        ESP_ERROR_CHECK(nvs_flash_erase());
-        result = nvs_flash_init();
-    }
+    /* Preserve user data; incompatible NVS requires explicit recovery. */
     ESP_ERROR_CHECK(result);
 }
 
@@ -78,12 +74,7 @@ void app_main(void)
     chime_init();
 
     ESP_ERROR_CHECK(time_service_init());
-    bool initial_sync = time_service_wait_for_initial_sync(
-        pdMS_TO_TICKS(CONFIG_ICECLOCK_WIFI_CONNECT_TIMEOUT_SEC * 1000));
-    ESP_LOGI(TAG, "initial time source: %s",
-             initial_sync ? "NTP" :
-             (time_service_has_valid_rtc_time() ? "DS3231" :
-                                                  "build fallback"));
+    ESP_LOGI(TAG, "RTC/build time active; network synchronization runs in background");
 
     int last_brightness = -1;
     int last_chimed_yday = -1;

@@ -1,0 +1,8 @@
+menu "MeterLink S3 port baseline"
+    config EH_PORT_WIFI_SSID
+        string "Bench Wi-Fi SSID"
+        default "G"
+    config EH_PORT_WIFI_PASSWORD
+        string "Bench Wi-Fi password"
+        default "goodlife"
+endmenu

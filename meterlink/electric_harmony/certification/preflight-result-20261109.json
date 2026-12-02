@@ -1,0 +1,69 @@
+{
+  "generated_at": "2026-11-09",
+  "scope": "ESP32-S3 development-board runtime verification after 0.2.7 flash",
+  "official_phm_sdk_available": false,
+  "official_xts_available": false,
+  "official_certification_status": "not_started",
+  "board": {
+    "port": "COM8",
+    "device_id": "ml-2884858a55d8",
+    "mac": "28:84:85:8a:55:d8",
+    "chip": "ESP32-S3 revision v0.2",
+    "flash_bytes": 16777216,
+    "psram_bytes": 8388608,
+    "identity_matched_existing_devboard": true
+  },
+  "flash": {
+    "command": "meterlink/tools/board_tool.py flash --port COM8 --flash-baud 115200 --build meterlink/electric_harmony/build_cert_preflight",
+    "result": "passed",
+    "app_version": "0.2.7",
+    "app_sha256": "ad6219453a9397d52643e142260504a656d4a69447c04ef121988ec70f10c665",
+    "backup_requested": false
+  },
+  "runtime_verification": {
+    "path": "meterlink/electric_harmony/results/20261109-runtime-verification.jsonl",
+    "result": "passed",
+    "serial_verified": true,
+    "mqtt_verified": true,
+    "mqtt_report_equals_serial_report": true,
+    "boot_id": "5b0bddf0",
+    "wifi_rssi_dbm": -47,
+    "nvs_recovery_count": 1,
+    "boot_selftest_failures": 0,
+    "protocol_selftests": {
+      "modbus_codec": true,
+      "dlt645_codec": true,
+      "iot_hal_contract": true
+    },
+    "external_devices": {
+      "rs485": "not_tested_on_this_board",
+      "infrared": "not_tested_on_this_board",
+      "ml307r": "not_attached_to_this_board"
+    },
+    "monitor_18s": {
+      "path": "meterlink/electric_harmony/results/20261109-monitor-18s.log",
+      "result": "passed",
+      "boot_id": "231d746f",
+      "wifi_initial_retry_then_connected": true,
+      "mqtt_connected": true,
+      "mqtt_puback_observed": true,
+      "unexpected_reboot_observed": false,
+      "nvs_recovery_count": 0,
+      "duration_seconds": 18
+    }
+  },
+  "interpretation": [
+    "The board and ESP-IDF baseline are operational over the mapped Windows COM port.",
+    "One native NVS write verification failure occurred and recovered; storage root cause remains unresolved.",
+    "This is not official PHM/XTS evidence and does not establish certification.",
+    "An additional 18-second serial monitor observed Wi-Fi retry, successful MQTT connection and PUBACK without an unexpected reboot; this is a smoke test, not a two-week endurance test."
+  ],
+  "sdk_acquisition": {
+    "official_guide": "https://nwsyy.csg.cn/product/dhwl/202503/P020250428344382771863.pdf",
+    "public_download_link_found": false,
+    "required_route": "application form and product materials to the PowerHarmony adaptation center; SDK is issued after feasibility assessment",
+    "personal_applicant_explicitly_prohibited_in_guide": false,
+    "enterprise_materials_required_later": true
+  },
+  "external_messages_sent": false
+}

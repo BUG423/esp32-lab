@@ -1,0 +1,36 @@
+{
+  "schema": "meterlink.board-profile.v1",
+  "board_id": "esp32s3-n16r8-devboard",
+  "role": "electric-harmony-pre_adaptation_reference",
+  "status": "engineering_baseline_only",
+  "silicon": {
+    "family": "ESP32-S3",
+    "package": "QFN56",
+    "revision": "0.2",
+    "flash_bytes": 16777216,
+    "psram_bytes": 8388608,
+    "crystal_hz": 40000000
+  },
+  "observed": {
+    "serial_port": "COM9",
+    "wifi_mac": "28:84:85:8a:55:d8",
+    "wifi_ssid": "G",
+    "mqtt_broker": "broker.emqx.io:1883",
+    "mqtt_topic": "meterlink/usb485/wifi",
+    "wifi_mqtt_verified": true,
+    "usb_vcp_sensor_verified": false
+  },
+  "interfaces": {
+    "native_usb_host": {"d_minus_gpio": 19, "d_plus_gpio": 20, "vbus_required": true},
+    "rs485_reference_uart": {"uart": 1, "tx_gpio": 17, "rx_gpio": 18, "baud": 9600, "format": "8N1"},
+    "ml307r_reference_uart": {"uart": 2, "tx_gpio": 12, "rx_gpio": 11, "baud": 115200, "format": "8N1"},
+    "infrared": {"status": "not_connected_on_reference_board", "rmt_carrier_hz": 38000}
+  },
+  "firmware": {
+    "project": "usb485_wifi_host",
+    "idf": "5.5.1",
+    "binary": "meterlink/usb485_wifi_host/build_wifi/usb485_wifi_host.bin",
+    "sha256": "1989a506ced59b2babd0a2136500b414119ba5a176f0ad431299255fd0a6642d",
+    "official_electric_harmony_certification": false
+  }
+}

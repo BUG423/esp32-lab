@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -22,6 +22,15 @@ class Settings(BaseSettings):
     host: str = "0.0.0.0"
     port: int = 8080
     static_dir: Path = Path(__file__).resolve().parent.parent / "static"
+
+    # Optional capabilities can be removed without changing the voice loop.
+    device_token: str = ""
+    enable_xiaozhi: bool = True
+    enable_dashboard: bool = True
+    enable_personality: bool = True
+    enable_tools: bool = True
+    enabled_tools: tuple[str, ...] = ()  # empty = all registered tools
+    turn_timeout_seconds: float = Field(default=90, ge=1, le=300)
 
     # ---- LLM (any OpenAI-compatible endpoint) ----
     llm_base_url: str = "https://api.deepseek.com/v1"
@@ -66,6 +75,22 @@ class Settings(BaseSettings):
     audio_chunk_bytes: int = Field(default=4096, ge=512, le=32768)
     max_clients: int = Field(default=16, ge=1, le=256)
     expose_history: bool = False
+
+    @field_validator("device_token")
+    @classmethod
+    def validate_token(cls, token: str) -> str:
+        import re
+        if token and not re.fullmatch(r"[A-Za-z0-9._~-]{1,128}", token):
+            raise ValueError("device_token must be 1–128 URL-safe ASCII characters")
+        return token
+
+    @model_validator(mode="after")
+    def validate_audio_limits(self):
+        if self.min_utterance_ms > self.max_utterance_ms:
+            raise ValueError("min_utterance_ms exceeds max_utterance_ms")
+        if self.audio_chunk_bytes % 2:
+            raise ValueError("audio_chunk_bytes must align to PCM16 samples")
+        return self
 
     @property
     def llm_ready(self) -> bool:

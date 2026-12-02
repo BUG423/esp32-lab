@@ -1,0 +1,37 @@
+{
+  "url": "https://gitcode.com/power-iot/dianhong.git",
+  "branch": "PHM",
+  "commit": "c7f3eeaf5e5651ca55cb56760a75ffb11b8bff2b",
+  "files": [
+    {
+      "file": "电鸿操作系统兼容性测试用例_PHMv1.0.docx",
+      "bytes": 59810,
+      "sha256": "f37bd47d14b0de33ceb5af8a95fb9db80da1cc7d229f59dcf5a8325e3f0823f1"
+    },
+    {
+      "file": "电鸿操作系统兼容性测试工具_PHM.zip",
+      "bytes": 19770,
+      "sha256": "fd262a820ebecd9989fd946ab96e52daa08b7035551914e66a7e0d8b5c4b58f2"
+    },
+    {
+      "file": "license",
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    {
+      "file": "README.md",
+      "bytes": 1036,
+      "sha256": "37160cacf17e4e613a0f55a9bb19ab717709dcaf0c3a31d1c6307bda46934e91"
+    },
+    {
+      "file": ".gitignore",
+      "bytes": 270,
+      "sha256": "3ba2020da55f76620d61950cb88f0d6cc0d5852eae7b2c03f8487a64c87da959"
+    },
+    {
+      "file": "电鸿PHM SDK开发指南v0.1.docx",
+      "bytes": 466838,
+      "sha256": "062eb2ceb00c251d7d18782c2f3db58c63b2ad3faa3ba0408abaf3ebe10d20c4"
+    }
+  ]
+}

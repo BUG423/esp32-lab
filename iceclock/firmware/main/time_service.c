@@ -1,4 +1,6 @@
 #include "time_service.h"
+#include "calendar.h"
+#include <stdatomic.h>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -21,10 +23,10 @@
 
 static const char *TAG = "time_service";
 static EventGroupHandle_t s_events;
-static volatile bool s_wifi_connected;
-static volatile bool s_time_synchronized;
-static volatile bool s_write_rtc_pending;
-static volatile bool s_rtc_time_valid;
+static atomic_bool s_wifi_connected;
+static atomic_bool s_time_synchronized;
+static atomic_bool s_write_rtc_pending;
+static atomic_bool s_rtc_time_valid;
 static bool s_sntp_started;
 static bool s_wifi_configured;
 
@@ -74,7 +76,7 @@ static void restore_initial_time(void)
 {
     struct tm rtc_time;
     if (ds3231_read_time(&rtc_time) == ESP_OK) {
-        time_t epoch = mktime(&rtc_time);
+        time_t epoch = calendar_utc_epoch(&rtc_time);
         struct timeval value = {.tv_sec = epoch};
         settimeofday(&value, NULL);
         s_rtc_time_valid = true;
@@ -174,18 +176,18 @@ static void rtc_update_task(void *arg)
 {
     (void)arg;
     for (;;) {
-        if (s_write_rtc_pending && ds3231_is_available()) {
-            s_write_rtc_pending = false;
+        if (ds3231_is_available() && atomic_exchange(&s_write_rtc_pending, false)) {
             time_t now;
             struct tm local;
             time(&now);
-            localtime_r(&now, &local);
+            gmtime_r(&now, &local);
             esp_err_t err = ds3231_write_time(&local);
             if (err == ESP_OK) {
                 s_rtc_time_valid = true;
                 ESP_LOGI(TAG, "DS3231 updated from NTP");
             } else {
                 ESP_LOGW(TAG, "DS3231 update failed: %s", esp_err_to_name(err));
+                s_write_rtc_pending = true;
             }
         }
         vTaskDelay(pdMS_TO_TICKS(500));

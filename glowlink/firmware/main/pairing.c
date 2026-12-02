@@ -15,6 +15,8 @@
  */
 
 #include <string.h>
+#include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 #include "esp_log.h"
 #include "esp_random.h"
 #include "nvs.h"
@@ -32,6 +34,7 @@ static const char *TAG = "pair";
 #define NVS_NS   "glowlink"
 #define NVS_KEY  "pair_key"
 
+static SemaphoreHandle_t s_lock;
 static pair_state_t s_state = PAIR_IDLE;
 static uint8_t s_key[PAIR_KEY_LEN];
 static bool s_have_key = false;
@@ -62,6 +65,8 @@ static void key_load(void)
 
 esp_err_t pairing_init(void)
 {
+    s_lock = xSemaphoreCreateRecursiveMutex();
+    if (!s_lock) return ESP_ERR_NO_MEM;
     s_state = PAIR_IDLE;
     s_have_key = false;
     memset(s_key, 0, sizeof(s_key));
@@ -69,25 +74,26 @@ esp_err_t pairing_init(void)
     return ESP_OK;
 }
 
-pair_state_t pairing_get_state(void)
+static pair_state_t pairing_get_state_locked(void)
 {
     return s_state;
 }
 
-bool pairing_is_paired(void)
+static bool pairing_is_paired_locked(void)
 {
     return s_state == PAIR_PAIRED && s_have_key;
 }
 
-bool pairing_get_key(uint8_t key_out[PAIR_KEY_LEN])
+static bool pairing_get_key_locked(uint8_t key_out[PAIR_KEY_LEN])
 {
     if (!s_have_key || !key_out) return false;
     memcpy(key_out, s_key, PAIR_KEY_LEN);
     return true;
 }
 
-esp_err_t pairing_start(void)
+static esp_err_t pairing_start_locked(void)
 {
+    if (s_state == PAIR_PAIRED) return ESP_ERR_INVALID_STATE;
     esp_fill_random(s_key, PAIR_KEY_LEN);
     s_have_key = true;
     s_state = PAIR_WAITING;
@@ -98,22 +104,21 @@ esp_err_t pairing_start(void)
 
     int n = protocol_send_payload(payload, (int)sizeof(payload));
     ESP_LOGI(TAG, "pairing offer sent (%d bytes) — point the LEDs together", n);
+    if (n <= 0) { s_state = PAIR_IDLE; s_have_key = false; }
     return (n > 0) ? ESP_OK : ESP_FAIL;
 }
 
-esp_err_t pairing_unpair(void)
+static esp_err_t pairing_unpair_locked(void)
 {
-    memset(s_key, 0, sizeof(s_key));
-    s_have_key = false;
-    s_state = PAIR_IDLE;
-
-    nvs_handle_t h;
-    if (nvs_open(NVS_NS, NVS_READWRITE, &h) == ESP_OK) {
-        nvs_erase_key(h, NVS_KEY);
-        nvs_commit(h);
-        nvs_close(h);
-    }
-    ESP_LOGI(TAG, "unpaired");
+    nvs_handle_t handle;
+    esp_err_t result = nvs_open(NVS_NS, NVS_READWRITE, &handle);
+    if (result != ESP_OK) return result;
+    result = nvs_erase_key(handle, NVS_KEY);
+    if (result == ESP_ERR_NVS_NOT_FOUND) result = ESP_OK;
+    if (result == ESP_OK) result = nvs_commit(handle);
+    nvs_close(handle);
+    if (result != ESP_OK) return result;
+    memset(s_key, 0, sizeof(s_key)); s_have_key = false; s_state = PAIR_IDLE;
     return ESP_OK;
 }
 
@@ -131,7 +136,7 @@ static uint8_t checksum8(const uint8_t *d, int n)
     return c;
 }
 
-int pairing_protect(const char *plain, uint8_t *out, int out_cap)
+static int pairing_protect_locked(const char *plain, uint8_t *out, int out_cap)
 {
     if (!plain || !out) return -1;
     int n = (int)strlen(plain);
@@ -151,9 +156,9 @@ int pairing_protect(const char *plain, uint8_t *out, int out_cap)
     return n + 2;
 }
 
-int pairing_on_payload(const uint8_t *data, int len, char *plain_out, int plain_cap)
+static int pairing_on_payload_locked(const uint8_t *data, int len, char *plain_out, int plain_cap)
 {
-    if (!data || len <= 0) return -1;
+    if (!data || len <= 0 || !plain_out || plain_cap <= 0) return -1;
 
     switch (data[0]) {
     case FRAME_PAIR_OFFER: {
@@ -161,10 +166,11 @@ int pairing_on_payload(const uint8_t *data, int len, char *plain_out, int plain_
             ESP_LOGW(TAG, "bad offer len=%d", len);
             return -1;
         }
+        if (s_state != PAIR_IDLE && !(s_state == PAIR_PAIRED && memcmp(s_key, data + 1, PAIR_KEY_LEN) == 0)) return -1;
         memcpy(s_key, data + 1, PAIR_KEY_LEN);
         s_have_key = true;
+        if (key_save() != ESP_OK) { s_state = PAIR_IDLE; s_have_key = false; return -1; }
         s_state = PAIR_PAIRED;
-        key_save();
 
         uint8_t ack[1 + PAIR_KEY_LEN];
         ack[0] = FRAME_PAIR_ACK;
@@ -175,13 +181,13 @@ int pairing_on_payload(const uint8_t *data, int len, char *plain_out, int plain_
         return 0;
     }
     case FRAME_PAIR_ACK: {
-        if (len != 1 + PAIR_KEY_LEN || !s_have_key) return -1;
+        if (len != 1 + PAIR_KEY_LEN || !s_have_key || s_state != PAIR_WAITING) return -1;
         if (memcmp(s_key, data + 1, PAIR_KEY_LEN) != 0) {
             ESP_LOGW(TAG, "ack key mismatch");
             return -1;
         }
+        if (key_save() != ESP_OK) { s_state = PAIR_IDLE; s_have_key = false; return -1; }
         s_state = PAIR_PAIRED;
-        key_save();
         ESP_LOGI(TAG, "pairing complete (ack received)");
         return 0;
     }
@@ -201,4 +207,67 @@ int pairing_on_payload(const uint8_t *data, int len, char *plain_out, int plain_
     default:
         return 0; /* plaintext pass-through */
     }
+}
+
+pair_state_t pairing_get_state(void)
+{
+    if (!s_lock) return PAIR_IDLE;
+    xSemaphoreTakeRecursive(s_lock, portMAX_DELAY);
+    pair_state_t result = pairing_get_state_locked();
+    xSemaphoreGiveRecursive(s_lock);
+    return result;
+}
+
+bool pairing_is_paired(void)
+{
+    if (!s_lock) return false;
+    xSemaphoreTakeRecursive(s_lock, portMAX_DELAY);
+    bool result = pairing_is_paired_locked();
+    xSemaphoreGiveRecursive(s_lock);
+    return result;
+}
+
+bool pairing_get_key(uint8_t key_out[PAIR_KEY_LEN])
+{
+    if (!s_lock) return false;
+    xSemaphoreTakeRecursive(s_lock, portMAX_DELAY);
+    bool result = pairing_get_key_locked(key_out);
+    xSemaphoreGiveRecursive(s_lock);
+    return result;
+}
+
+esp_err_t pairing_start(void)
+{
+    if (!s_lock) return -1;
+    xSemaphoreTakeRecursive(s_lock, portMAX_DELAY);
+    esp_err_t result = pairing_start_locked();
+    xSemaphoreGiveRecursive(s_lock);
+    return result;
+}
+
+esp_err_t pairing_unpair(void)
+{
+    if (!s_lock) return -1;
+    xSemaphoreTakeRecursive(s_lock, portMAX_DELAY);
+    esp_err_t result = pairing_unpair_locked();
+    xSemaphoreGiveRecursive(s_lock);
+    return result;
+}
+
+int pairing_protect(const char *plain, uint8_t *out, int out_cap)
+{
+    if (!s_lock) return -1;
+    xSemaphoreTakeRecursive(s_lock, portMAX_DELAY);
+    int result = pairing_protect_locked(plain, out, out_cap);
+    xSemaphoreGiveRecursive(s_lock);
+    return result;
+}
+
+int pairing_on_payload(const uint8_t *data, int len, char *plain_out, int plain_cap)
+{
+    if (!s_lock) return -1;
+    xSemaphoreTakeRecursive(s_lock, portMAX_DELAY);
+    int result = pairing_on_payload_locked(data, len, plain_out, plain_cap);
+    xSemaphoreGiveRecursive(s_lock);
+    return result;
 }

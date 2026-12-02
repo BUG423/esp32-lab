@@ -58,7 +58,7 @@ DevHandle I2cOpen(int16_t number)
 
 void I2cClose(DevHandle handle)
 {
-    if (handle == NULL) return;
+    if (handle != &s_i2cDevices[0] && handle != &s_i2cDevices[1]) return;
     EspI2cDevice *dev = (EspI2cDevice *)handle;
     if (dev->opened) {
         i2c_driver_delete((i2c_port_t)dev->port);
@@ -74,36 +74,27 @@ int32_t I2cTransfer(DevHandle handle, struct I2cMsg *msgs, int16_t count)
     }
     EspI2cDevice *dev = (EspI2cDevice *)handle;
 
-    for (int16_t i = 0; i < count; i++) {
+    if ((dev != &s_i2cDevices[0] && dev != &s_i2cDevices[1]) || !dev->opened || count > 16)
+        return HDF_ERR_INVALID_PARAM;
+    for (int i = 0; i < count; ++i)
+        if (msgs[i].addr > 0x7f || (msgs[i].flags & ~I2C_FLAG_READ) || !msgs[i].buf || !msgs[i].len)
+            return HDF_ERR_INVALID_PARAM;
+    i2c_cmd_handle_t cmd = i2c_cmd_link_create();
+    if (!cmd) return HDF_FAILURE;
+    esp_err_t result = ESP_OK;
+    for (int i = 0; i < count && result == ESP_OK; ++i) {
         struct I2cMsg *m = &msgs[i];
-        i2c_cmd_handle_t cmd = i2c_cmd_link_create();
-        i2c_master_start(cmd);
-
+        result = i2c_master_start(cmd); /* Repeated START between messages. */
+        if (result == ESP_OK) result = i2c_master_write_byte(cmd, (m->addr << 1) | !!(m->flags & I2C_FLAG_READ), true);
         if (m->flags & I2C_FLAG_READ) {
-            i2c_master_write_byte(cmd, (m->addr << 1) | I2C_MASTER_READ, true);
-            if (m->len > 1) {
-                i2c_master_read(cmd, m->buf, m->len - 1, I2C_MASTER_ACK);
-            }
-            if (m->len > 0) {
-                i2c_master_read_byte(cmd, m->buf + m->len - 1, I2C_MASTER_NACK);
-            }
-        } else {
-            i2c_master_write_byte(cmd, (m->addr << 1) | I2C_MASTER_WRITE, true);
-            if (m->len > 0) {
-                i2c_master_write(cmd, m->buf, m->len, true);
-            }
-        }
-
-        i2c_master_stop(cmd);
-        esp_err_t ret = i2c_master_cmd_begin((i2c_port_t)dev->port, cmd, pdMS_TO_TICKS(100));
-        i2c_cmd_link_delete(cmd);
-
-        if (ret != ESP_OK) {
-            return HDF_FAILURE;
-        }
+            if (result == ESP_OK && m->len > 1) result = i2c_master_read(cmd, m->buf, m->len - 1, I2C_MASTER_ACK);
+            if (result == ESP_OK) result = i2c_master_read_byte(cmd, m->buf + m->len - 1, I2C_MASTER_NACK);
+        } else if (result == ESP_OK) result = i2c_master_write(cmd, m->buf, m->len, true);
     }
-
-    return HDF_SUCCESS;
+    if (result == ESP_OK) result = i2c_master_stop(cmd);
+    if (result == ESP_OK) result = i2c_master_cmd_begin(dev->port, cmd, pdMS_TO_TICKS(100));
+    i2c_cmd_link_delete(cmd);
+    return result == ESP_OK ? count : HDF_FAILURE;
 }
 
 static int32_t HdfI2cDriverInit(struct HdfDeviceObject *deviceObject)

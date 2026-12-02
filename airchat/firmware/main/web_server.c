@@ -9,6 +9,7 @@
 #include "esp_http_server.h"
 #include "esp_log.h"
 #include "cJSON.h"
+#include "lab_http.h"
 
 #include "web_server.h"
 #include "espnow_chat.h"
@@ -21,13 +22,8 @@ extern const uint8_t index_html_end[]   asm("_binary_index_html_end");
 
 /* CONFIG_HTTPD_MAX_OPEN_SOCKETS does not exist; size locally. */
 #define WEB_MAX_CLIENTS  6
-#define WEB_MAX_WS       6
 
 static httpd_handle_t s_srv = NULL;
-static SemaphoreHandle_t s_lock = NULL;
-
-static int s_fds[WEB_MAX_WS];
-static int s_fd_count = 0;
 
 /* ------------------------------------------------------------------ */
 /* JSON state                                                          */
@@ -76,13 +72,15 @@ static cJSON *state_json(void)
     cJSON_AddNumberToObject(root, "dup", dup);
     cJSON_AddNumberToObject(root, "drops", drops);
 
-    chat_msg_t msgs[CHAT_MSG_MAX];
+    chat_msg_t *msgs = calloc(CHAT_MSG_MAX, sizeof(*msgs));
+    if (!msgs) { cJSON_Delete(root); return NULL; }
     int n = espnow_chat_get_messages(msgs, CHAT_MSG_MAX);
     cJSON *arr = cJSON_CreateArray();
     for (int i = 0; i < n; i++) {
         cJSON_AddItemToArray(arr, msg_to_json(&msgs[i]));
     }
     cJSON_AddItemToObject(root, "messages", arr);
+    free(msgs);
 
     chat_peer_t peers[CHAT_PEER_MAX];
     int pn = espnow_chat_get_peers(peers, CHAT_PEER_MAX);
@@ -107,27 +105,6 @@ static cJSON *state_json(void)
 /* WebSocket client registry                                           */
 /* ------------------------------------------------------------------ */
 
-static void ws_add(int fd)
-{
-    xSemaphoreTake(s_lock, portMAX_DELAY);
-    if (s_fd_count < WEB_MAX_WS) {
-        s_fds[s_fd_count++] = fd;
-    }
-    xSemaphoreGive(s_lock);
-}
-
-static void ws_remove(int fd)
-{
-    xSemaphoreTake(s_lock, portMAX_DELAY);
-    for (int i = 0; i < s_fd_count; i++) {
-        if (s_fds[i] == fd) {
-            s_fds[i] = s_fds[--s_fd_count];
-            break;
-        }
-    }
-    xSemaphoreGive(s_lock);
-}
-
 static void ws_send_json(int fd, cJSON *root)
 {
     char *out = cJSON_PrintUnformatted(root);
@@ -144,7 +121,7 @@ static void ws_send_json(int fd, cJSON *root)
     esp_err_t err = httpd_ws_send_frame_async(s_srv, fd, &frame);
     if (err != ESP_OK) {
         ESP_LOGD(TAG, "ws send to fd %d: %s", fd, esp_err_to_name(err));
-        ws_remove(fd);
+        httpd_sess_trigger_close(s_srv, fd);
     }
     cJSON_free(out);
 }
@@ -159,14 +136,10 @@ void web_server_broadcast(void)
     cJSON *st = state_json();
     cJSON_AddItemToObject(root, "data", st);
 
-    xSemaphoreTake(s_lock, portMAX_DELAY);
-    int n = s_fd_count;
-    int fds[WEB_MAX_WS];
-    memcpy(fds, s_fds, sizeof(int) * n);
-    xSemaphoreGive(s_lock);
-
-    for (int i = 0; i < n; i++) {
-        ws_send_json(fds[i], root);
+    char *payload = cJSON_PrintUnformatted(root);
+    if (payload) {
+        lab_ws_broadcast(s_srv, payload);
+        cJSON_free(payload);
     }
     cJSON_Delete(root);
 }
@@ -199,57 +172,28 @@ static esp_err_t handle_state(httpd_req_t *req)
 
 static esp_err_t handle_send(httpd_req_t *req)
 {
-    int total = req->content_len;
-    if (total <= 0 || total > CHAT_TEXT_MAX + 64) {
-        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "bad body");
+    cJSON *root = lab_http_read_json(req, 1024);
+    if (!root) return ESP_FAIL;
+    cJSON *text = cJSON_GetObjectItemCaseSensitive(root, "text");
+    if (!cJSON_IsString(text) || !text->valuestring[0] || strlen(text->valuestring) >= CHAT_TEXT_MAX) {
+        cJSON_Delete(root);
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "invalid text length");
     }
-    char buf[CHAT_TEXT_MAX + 65] = {0};
-    int received = 0;
-    while (received < total) {
-        int r = httpd_req_recv(req, buf + received, total - received);
-        if (r <= 0) {
-            return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "recv");
-        }
-        received += r;
-    }
-    buf[received] = '\0';
-
-    /* Accept raw text or {"text":"..."}. */
-    char text[CHAT_TEXT_MAX + 1];
-    strlcpy(text, buf, sizeof(text));
-    if (buf[0] == '{') {
-        cJSON *root = cJSON_Parse(buf);
-        cJSON *t = root ? cJSON_GetObjectItem(root, "text") : NULL;
-        if (cJSON_IsString(t) && t->valuestring) {
-            strlcpy(text, t->valuestring, sizeof(text));
-        }
-        if (root) {
-            cJSON_Delete(root);
-        }
-    }
-
-    esp_err_t err = espnow_chat_send(text);
-    cJSON *resp = cJSON_CreateObject();
-    cJSON_AddBoolToObject(resp, "ok", err == ESP_OK);
+    esp_err_t err = espnow_chat_send(text->valuestring);
+    cJSON_Delete(root);
+    cJSON *response = cJSON_CreateObject();
+    cJSON_AddBoolToObject(response, "ok", err == ESP_OK);
     if (err != ESP_OK) {
-        cJSON_AddStringToObject(resp, "error", esp_err_to_name(err));
+        httpd_resp_set_status(req, err == ESP_ERR_TIMEOUT ? "429 Too Many Requests" : "503 Service Unavailable");
+        cJSON_AddStringToObject(response, "error", esp_err_to_name(err));
     }
-    char *out = cJSON_PrintUnformatted(resp);
-    cJSON_Delete(resp);
-    httpd_resp_set_type(req, "application/json");
-    httpd_resp_set_hdr(req, "Access-Control-Allow-Origin", "*");
-    esp_err_t r = httpd_resp_send(req, out ? out : "{\"ok\":false}", HTTPD_RESP_USE_STRLEN);
-    if (out) {
-        cJSON_free(out);
-    }
-    return r;
+    return lab_http_send_json(req, response);
 }
 
 static esp_err_t handle_ws(httpd_req_t *req)
 {
     if (req->method == HTTP_GET) {
         int fd = httpd_req_to_sockfd(req);
-        ws_add(fd);
         ESP_LOGI(TAG, "ws client fd=%d", fd);
         /* Push full state on connect. */
         cJSON *root = cJSON_CreateObject();
@@ -266,6 +210,7 @@ static esp_err_t handle_ws(httpd_req_t *req)
     if (err != ESP_OK) {
         return err;
     }
+    if (frame.type != HTTPD_WS_TYPE_TEXT || frame.len > 1024) return ESP_FAIL;
     if (frame.len == 0) {
         return ESP_OK;
     }
@@ -302,7 +247,6 @@ static esp_err_t handle_ws(httpd_req_t *req)
 
 esp_err_t web_server_start(void)
 {
-    s_lock = xSemaphoreCreateMutex();
 
     httpd_config_t config = HTTPD_DEFAULT_CONFIG();
     config.server_port = 80;

@@ -1,4 +1,5 @@
 #include "ds3231.h"
+#include "calendar.h"
 
 #include <stdint.h>
 #include <string.h>
@@ -22,11 +23,6 @@ static const char *TAG = "ds3231";
 static i2c_master_bus_handle_t s_bus;
 static i2c_master_dev_handle_t s_device;
 static bool s_available;
-
-static uint8_t bcd_to_binary(uint8_t value)
-{
-    return (value >> 4) * 10 + (value & 0x0f);
-}
 
 static uint8_t binary_to_bcd(int value)
 {
@@ -72,6 +68,8 @@ esp_err_t ds3231_init(void)
     esp_err_t err = i2c_master_bus_add_device(s_bus, &device_config, &s_device);
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "add device failed: %s", esp_err_to_name(err));
+        i2c_del_master_bus(s_bus);
+        s_bus = NULL;
         return err;
     }
 
@@ -81,6 +79,10 @@ esp_err_t ds3231_init(void)
         ESP_LOGW(TAG, "RTC not found on GPIO %d/%d: %s",
                  CONFIG_ICECLOCK_I2C_SDA_GPIO, CONFIG_ICECLOCK_I2C_SCL_GPIO,
                  esp_err_to_name(err));
+        i2c_master_bus_rm_device(s_device);
+        i2c_del_master_bus(s_bus);
+        s_device = NULL;
+        s_bus = NULL;
         return err;
     }
 
@@ -110,27 +112,8 @@ esp_err_t ds3231_read_time(struct tm *time_info)
     ESP_RETURN_ON_ERROR(read_registers(DS3231_REG_TIME, data, sizeof(data)),
                         TAG, "read time");
 
-    memset(time_info, 0, sizeof(*time_info));
-    time_info->tm_sec = bcd_to_binary(data[0] & 0x7f);
-    time_info->tm_min = bcd_to_binary(data[1] & 0x7f);
-    if (data[2] & 0x40) {
-        int hour = bcd_to_binary(data[2] & 0x1f);
-        bool afternoon = (data[2] & 0x20) != 0;
-        time_info->tm_hour = (hour % 12) + (afternoon ? 12 : 0);
-    } else {
-        time_info->tm_hour = bcd_to_binary(data[2] & 0x3f);
-    }
-    time_info->tm_wday = (bcd_to_binary(data[3] & 0x07) + 6) % 7;
-    time_info->tm_mday = bcd_to_binary(data[4] & 0x3f);
-    time_info->tm_mon = bcd_to_binary(data[5] & 0x1f) - 1;
-    time_info->tm_year = bcd_to_binary(data[6]) + 100;
-    time_info->tm_isdst = -1;
-
-    ESP_RETURN_ON_FALSE(time_info->tm_sec <= 59 && time_info->tm_min <= 59 &&
-                        time_info->tm_hour <= 23 && time_info->tm_mday >= 1 &&
-                        time_info->tm_mday <= 31 && time_info->tm_mon >= 0 &&
-                        time_info->tm_mon <= 11,
-                        ESP_ERR_INVALID_RESPONSE, TAG, "invalid RTC fields");
+    ESP_RETURN_ON_FALSE(calendar_decode_rtc(data, time_info), ESP_ERR_INVALID_RESPONSE,
+                        TAG, "invalid RTC calendar/BCD fields");
     return ESP_OK;
 }
 
@@ -138,7 +121,7 @@ esp_err_t ds3231_write_time(const struct tm *time_info)
 {
     ESP_RETURN_ON_FALSE(s_available && time_info, ESP_ERR_INVALID_STATE, TAG,
                         "RTC unavailable");
-    ESP_RETURN_ON_FALSE(time_info->tm_year >= 100 && time_info->tm_year <= 199,
+    ESP_RETURN_ON_FALSE(calendar_valid(time_info),
                         ESP_ERR_INVALID_ARG, TAG, "year outside 2000..2099");
 
     uint8_t data[7] = {

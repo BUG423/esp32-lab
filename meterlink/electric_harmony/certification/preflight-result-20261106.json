@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-11-06",
+  "scope": "local engineering preflight before official PowerHarmony SDK acquisition",
+  "official_phm_sdk_available": false,
+  "official_xts_available": false,
+  "official_certification_status": "not_started",
+  "source_page_check": "../vendor/sources-20261106/public-page-check.json",
+  "local_checks": [
+    {
+      "name": "protocol and queue host tests",
+      "result": "passed",
+      "command": "bash meterlink/tests/run_host_tests.sh",
+      "scope": "host tests; not official XTS"
+    },
+    {
+      "name": "OpenHarmony IoT HAL host checks",
+      "result": "passed",
+      "command": "bash meterlink/electric_harmony/tests/run_iot_hal_host_tests.sh",
+      "scope": "IDF doubles with sanitizer; not official PHM runtime"
+    },
+    {
+      "name": "ESP-IDF engineering baseline build",
+      "result": "passed",
+      "command": "idf.py -B build_cert_preflight build",
+      "scope": "ESP-IDF/FreeRTOS baseline; not PHM firmware"
+    },
+    {
+      "name": "bounded NVS recovery implementation review",
+      "result": "implemented; hardware fault injection pending",
+      "scope": "blob and u32 retries are bounded; no erase; not a storage reliability pass"
+    }
+  ],
+  "build_artifacts": {
+    "app": {
+      "path": "meterlink/electric_harmony/build_cert_preflight/meterlink_eh_port.bin",
+      "bytes": 975056,
+      "sha256": "a192f8aab6cad187ad10ca5f4c999a24882b344cb692e0002308b9907af9e150"
+    },
+    "bootloader": {
+      "path": "meterlink/electric_harmony/build_cert_preflight/bootloader/bootloader.bin",
+      "bytes": 21056,
+      "sha256": "be0a177050c83e570b4523f0225623bfe56c225b16f655c093167cd1605bba15"
+    },
+    "partition_table": {
+      "path": "meterlink/electric_harmony/build_cert_preflight/partition_table/partition-table.bin",
+      "bytes": 3072,
+      "sha256": "73219d0bb5c4ae9cc729852f89d323a006c74b4051c98bbec777220197ddfaad"
+    }
+  },
+  "board_status": {
+    "serial_ports_visible_in_wsl_or_windows": false,
+    "flash_or_hardware_test_run": false
+  },
+  "blocking_gaps": [
+    "official PHM SDK and XTS not obtained",
+    "ESP32-S3-WROOM-1-N16R8 versus ESP32-S3FN8 support not confirmed in writing",
+    "Flash/NVS reliability root cause unresolved",
+    "formal company/product/material category data not frozen",
+    "security signing, open-source compliance and institutional test reports not complete"
+  ],
+  "external_messages_sent": false
+}

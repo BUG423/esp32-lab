@@ -69,6 +69,14 @@ The default breadboard-friendly pin map is fully configurable in `menuconfig`:
 
 ---
 
+## Refactor notes (2026-10-15)
+
+RTC storage is now **UTC**; timezone/DST is a display policy. Existing devices whose DS3231 contains local time must complete one successful NTP synchronization after this upgrade before relying on offline time. The calendar parser validates Gregorian dates, BCD digits, 12-hour AM/PM and the supported 2000–2099 range. Reference: [DS3231 datasheet](https://www.analog.com/media/en/technical-documentation/data-sheets/ds3231.pdf).
+
+The display begins without waiting for Wi-Fi. Optional RTC and panel initialization failures are distinct from NTP readiness. Frame handoff uses atomics/critical sections; inactive E pins are excluded on 32-row panels, and active HUB75 pins are checked against RTC/chime pins. NVS errors preserve data rather than implicitly erasing the partition.
+
+Use `./build_all.sh iceclock --menuconfig` and `./build_all.sh iceclock --flash PORT` from the repository root to share the isolated S3 configuration. Verify RTC holdover, NTP update, timezone changes, panel refresh and night brightness on the actual hardware; cross-compilation and calendar tests do not measure display quality. See the [review record](../docs/refactor-review-2026-10-15.md).
+
 ## Quick start
 
 ```bash

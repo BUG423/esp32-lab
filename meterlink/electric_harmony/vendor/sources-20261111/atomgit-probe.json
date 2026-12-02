@@ -1,0 +1,38 @@
+[
+  {
+    "name": "atomgit_meta",
+    "url": "https://api.atomgit.com/api/v5/repos/power-iot/dianhong",
+    "status": 401,
+    "error": "HTTP Error 401: Unauthorized"
+  },
+  {
+    "name": "gitcode_meta",
+    "url": "https://api.gitcode.com/api/v5/repos/power-iot/dianhong",
+    "status": 401,
+    "error": "HTTP Error 401: Unauthorized"
+  },
+  {
+    "name": "phm_readme_raw",
+    "url": "https://gitcode.com/power-iot/dianhong/raw/PHM/README.md",
+    "status": 200,
+    "bytes": 6156,
+    "content_type": "text/html; charset=utf-8",
+    "prefix": "<!DOCTYPE html>\n<html lang=\"zh\">\n  <head><script data-gitcod"
+  },
+  {
+    "name": "atomgit_phm_readme",
+    "url": "https://atomgit.com/power-iot/dianhong/raw/PHM/README.md",
+    "status": 200,
+    "bytes": 6156,
+    "content_type": "text/html; charset=utf-8",
+    "prefix": "<!DOCTYPE html>\n<html lang=\"zh\">\n  <head><script data-gitcod"
+  },
+  {
+    "name": "gitcode_phm_archive",
+    "url": "https://gitcode.com/power-iot/dianhong/repository/archive.zip?ref=PHM",
+    "status": 200,
+    "bytes": 6156,
+    "content_type": "text/html; charset=utf-8",
+    "prefix": "<!DOCTYPE html>\n<html lang=\"zh\">\n  <head><script data-gitcod"
+  }
+]

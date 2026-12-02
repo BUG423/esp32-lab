@@ -4,6 +4,8 @@
  */
 
 #include "hilog/log.h"
+#include "adapter_lock.h"
+#include <stdatomic.h>
 #include <stdio.h>
 #include <string.h>
 #include <stdarg.h>
@@ -13,9 +15,9 @@
 
 #define HILOG_BUFFER_SIZE 256
 
-static LogLevel s_minLevel = LOG_DEBUG;
-static uint32_t s_logCount = 0;
-static SemaphoreHandle_t s_logMutex = NULL;
+static _Atomic(LogLevel) s_minLevel = LOG_DEBUG;
+static atomic_uint s_logCount = 0;
+static _Atomic(SemaphoreHandle_t) s_logMutex;
 
 static const char *GetLevelStr(LogLevel level)
 {
@@ -31,9 +33,7 @@ static const char *GetLevelStr(LogLevel level)
 
 void HiLogInit(void)
 {
-    if (s_logMutex == NULL) {
-        s_logMutex = xSemaphoreCreateMutex();
-    }
+    (void)adapter_mutex(&s_logMutex);
     s_minLevel = LOG_DEBUG;
     s_logCount = 0;
 }
@@ -60,10 +60,31 @@ int HiLogPrint(LogType type, LogLevel level, unsigned int domain, const char *ta
         return 0;
     }
 
+    if (!fmt || xPortInIsrContext()) return -1;
+    char safe_format[HILOG_BUFFER_SIZE];
+    size_t used = 0;
+    bool redacted = false;
+    for (const char *p = fmt; *p && used < sizeof(safe_format) - 1; ++p) {
+        if (*p != '%') { safe_format[used++] = *p; continue; }
+        safe_format[used++] = '%';
+        if (p[1] == '%') { if (used >= sizeof(safe_format) - 1) { redacted = true; break; } safe_format[used++] = *++p; continue; }
+        /* Private or unannotated arguments redact the whole message; do not
+         * guess va_arg types and accidentally expose a later secret. */
+        if (strncmp(p + 1, "{public}", 8) != 0) { redacted = true; break; }
+        p += 8;
+        while (p[1] && strchr("-+ #0.123456789*hljztL", p[1])) {
+            if (used >= sizeof(safe_format) - 1) { redacted = true; break; }
+            safe_format[used++] = *++p;
+        }
+        if (redacted || !p[1] || !strchr("diuoxXfFeEgGaAcsp", p[1]) || used >= sizeof(safe_format) - 1) { redacted = true; break; }
+        safe_format[used++] = *++p;
+    }
+    safe_format[used] = 0;
     char messageBuf[HILOG_BUFFER_SIZE];
     va_list args;
     va_start(args, fmt);
-    int written = vsnprintf(messageBuf, sizeof(messageBuf), fmt, args);
+    int written = redacted ? snprintf(messageBuf, sizeof(messageBuf), "[private log arguments omitted]")
+                           : vsnprintf(messageBuf, sizeof(messageBuf), safe_format, args);
     va_end(args);
 
     if (s_logMutex != NULL) {

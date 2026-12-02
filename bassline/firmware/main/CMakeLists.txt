@@ -10,6 +10,7 @@ idf_component_register(
     EMBED_FILES
         "web/index.html"
     REQUIRES
+        lab_support lab_http
         driver
         esp_adc
         esp_event

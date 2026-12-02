@@ -1,104 +1,61 @@
-# ⚡ ESP32 Lab
+# ESP32 Lab
 
-[![ESP-IDF](https://img.shields.io/badge/ESP--IDF-v5.5.1-red.svg)](https://github.com/espressif/esp-idf)
-[![MicroPython](https://img.shields.io/badge/MicroPython-v1.27.0-blue.svg)](https://github.com/micropython/micropython)
-[![Platform](https://img.shields.io/badge/Chip-ESP32%20Classic%20%7C%20S3-orange.svg)](https://www.espressif.com/)
-[![CI](https://github.com/BUG423/esp32-lab/actions/workflows/firmware-ci.yml/badge.svg)](https://github.com/BUG423/esp32-lab/actions/workflows/firmware-ci.yml)
-[![License: CC BY-NC-ND 4.0](https://img.shields.io/badge/License-CC_BY--NC--ND_4.0-red.svg)](https://creativecommons.org/licenses/by-nc-nd/4.0/)
+重装恢复与 AI 接手请先读[2026 年 12 月 2 日交接记录](docs/handoff-2026-12-02.md)，其中包含 MeterLink 的当前工作、最新中断观察及独立备份范围。
 
-> **ESP32 Lab** 是面向 ESP32 的创新固件与硬件实验矩阵，聚焦无感感知、具身智能与物理层通信黑客。
+十个以实体硬件为基础的实验项目。统一使用 ESP-IDF **v5.5.1**；传感器扩展板基于 MicroPython **v1.27.0**。浏览器用于配置、诊断与展示，实际功能由 ESP32 的无线电、音频、按键、光学收发或显示硬件完成。
 
----
+| 项目 | 用途 | 目标与实体硬件 |
+| --- | --- | --- |
+| [OpenPal](openpal/) | 模块化语音终端、小智协议接入 | ESP32 / ESP32-S3；INMP441、MAX98357A、PTT |
+| [AirChat](airchat/) | 单跳离网文本通信 | 两块 ESP32，ESP-NOW |
+| [Bassline](bassline/) | 音频频谱灯 | ESP32、I2S/ADC 麦克风、WS2812 |
+| [BytePet](bytepet/) | 持久化桌面宠物 | ESP32、实体按钮；可选 SSD1306 |
+| [DeckPad](deckpad/) | BLE 宏键盘 | ESP32、实体按键 |
+| [CSI Radar](esp-csi-radar/) | 环境运动与存在感知实验 | ESP32 Wi-Fi CSI 无线电、产生流量的 AP |
+| [GlowLink](glowlink/) | 半双工可见光文本通信 | 两块 ESP32、LED 发射端、ADC 光接收端 |
+| [IceClock](iceclock/) | 断网可用的像素时钟 | ESP32-S3、HUB75；可选 DS3231 |
+| [Expansion Board](firmware-expansion-board/) | MicroPython 传感器与舵机辅助库 | ESP32、TXD 扩展板及相应外设 |
+| [Adapter Workbench](openharmony-certification/) | 本地兼容 API 的硬件验证台 | ESP32、UART、GPIO/I2C/SPI；非官方认证系统 |
 
-## 🧭 实验版图
+## 构建与配置
 
-```mermaid
-flowchart LR
-    LAB((ESP32 Lab))
-
-    LAB --> SENSE[感知与信号]
-    LAB --> AGENT[智能与交互]
-    LAB --> LINK[连接与控制]
-    LAB --> PLATFORM[系统与平台]
-
-    SENSE --> CSI[esp-csi-radar<br/>Wi-Fi CSI 感知]
-    SENSE --> BASS[bassline<br/>实时音频频谱]
-
-    AGENT --> PAL[openpal<br/>AI 语音搭子]
-    AGENT --> PET[bytepet<br/>桌面电子宠物]
-    AGENT --> CLOCK[iceclock<br/>冰晶像素时钟]
-
-    LINK --> AIR[airchat<br/>ESP-NOW 对讲]
-    LINK --> GLOW[glowlink<br/>可见光通信]
-    LINK --> DECK[deckpad<br/>BLE 宏键盘]
-
-    PLATFORM --> MPY[firmware-expansion-board<br/>MicroPython 固件]
-    PLATFORM --> OH[openharmony-certification<br/>OpenHarmony 基线]
-
-    classDef hub fill:#111827,stroke:#60a5fa,color:#f8fafc,stroke-width:2px;
-    classDef area fill:#172554,stroke:#818cf8,color:#e0e7ff;
-    classDef project fill:#082f49,stroke:#22d3ee,color:#ecfeff;
-    class LAB hub;
-    class SENSE,AGENT,LINK,PLATFORM area;
-    class CSI,BASS,PAL,PET,CLOCK,AIR,GLOW,DECK,MPY,OH project;
-```
-
-## 📦 创新实验工程矩阵
-
-| 工程 | 方向 | 核心功能与亮点 | 硬件方案 |
-|:---|:---:|:---|:---|
-| [**esp-csi-radar**](./esp-csi-radar) | 📡 感知 | WiFi CSI 隔墙人体存在感知与微动检测 | 基础 ESP32（无需外接传感器） |
-| [**openpal**](./openpal) | 🤖 智能 | 本地优先 AI 语音搭子、流式双向语音与连续情绪引擎 | ESP32 + INMP441 + MAX98357A |
-| [**bytepet**](./bytepet) | 🐾 交互 | 桌面虚拟电子宠物与像素动画交互 | ESP32 + SSD1306 OLED / Web |
-| [**glowlink**](./glowlink) | 💡 通信 | LED 可见光半双工对讲机 | 2× ESP32 + 普通高亮 LED 模块 |
-| [**airchat**](./airchat) | 📻 通信 | ESP-NOW 离网百米级广播对讲终端 | 2× ESP32 开发板 |
-| [**bassline**](./bassline) | 🎵 信号 | 实时 FFT 音频频谱计算与 WS2812 律动流光灯 | ESP32 + 麦克风 (I2S/ADC) + WS2812B |
-| [**deckpad**](./deckpad) | ⌨️ 控制 | 低延迟 BLE 蓝牙宏键盘与 Web 热键配置 | ESP32 + 机械轴 / 触摸按键 |
-| [**iceclock**](./iceclock) | ❄️ 显示 | 冰晶像素风 HUB75 桌面时钟、NTP 校时与 DS3231 断网续时 | ESP32-S3 + HUB75 + DS3231 |
-| [**firmware-expansion-board**](./firmware-expansion-board) | 🧩 平台 | 面向传感器扩展板的定制 MicroPython v1.27.0 固件层 | ESP32 + 传感器扩展板 |
-| [**openharmony-certification**](./openharmony-certification) | ⚙️ 系统 | OpenHarmony Mini System 兼容性认证、LiteOS-M 调度抽象、SAMGR 服务框架与 HDF 驱动装载 | ESP32-WROOM-32 / NodeMCU-32S + 4MB Flash |
-
----
-
-## 🖼️ 实验看板与交互预览
-
-| WiFi CSI 隔墙人体感知雷达 (esp-csi-radar) | 桌面虚拟电子宠物状态交互 (bytepet) |
-| :---: | :---: |
-| ![WiFi CSI 雷达看板](./docs/images/csi-radar-preview.png) | ![桌面电子宠物交互面板](./docs/images/bytepet-preview.png) |
-| **本地优先 AI 流式语音搭子 (openpal)** | **HUB75 冰晶像素桌面时钟 (iceclock)** |
-| ![OpenPal 实时会话与能力状态](./docs/images/openpal-preview.svg) | ![IceClock HUB75 冰晶表盘](./docs/images/iceclock-preview.svg) |
-
----
-
-## ⚡ 一键构建
-
-仓库根目录提供全自动构建脚本，方便快速验证与固件编译：
+在仓库根目录执行。脚本会尝试已安装的 IDF，也可先手动 `source /path/to/esp-idf/export.sh`。
 
 ```bash
-# 一键编译所有实验固件
-./build_all.sh
-
-# 编译指定单个项目 (例如 esp-csi-radar)
-./build_all.sh esp-csi-radar
+./build_all.sh --list
+./build_all.sh --check
+./build_all.sh                         # 九个 IDF 项目；自动为 IceClock 选择 S3
+./build_all.sh openpal --menuconfig    # Wi-Fi、服务器、令牌、接线
+./build_all.sh openpal --flash /dev/ttyUSB0
+./build_all.sh openpal --target esp32s3 --menuconfig
+./build_all.sh openpal --target esp32s3
+./build_all.sh openpal --profile minimal
+./build_all.sh bytepet --profile oled
 ```
 
-```mermaid
-flowchart LR
-    CMD[./build_all.sh] --> SELECT{选择工程}
-    SELECT --> ESP32[ESP32 目标<br/>8 个固件]
-    SELECT --> S3[ESP32-S3 目标<br/>IceClock]
-    ESP32 --> IDF[ESP-IDF 5.5.1]
-    S3 --> IDF
-    IDF --> BIN[可烧录固件]
-    IDF --> CI[GitHub Actions 持续验证]
+构建与配置保存在 `<项目>/firmware/build/<芯片>-<配置>/`，不同芯片和配置互不覆盖。配置、编译与烧录必须使用相同的 `--target` / `--profile`。`--clean` 会删除所选构建目录及其中的定制配置。旧的 `firmware/sdkconfig` 不会自动迁入新目录。
+
+每次构建会先重新配置，确保新增 Kconfig 选项生效；原有用户配置仍从对应构建目录读取。
+
+MicroPython 需要独立上游源码：按 [扩展板说明](firmware-expansion-board/README.md) 设置 `MICROPYTHON_DIR` 后执行 `./build_all.sh firmware-expansion-board`。
+
+## 验证与发布包
+
+```bash
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q
+.venv/bin/python openharmony-certification/xts_suite/runner/xts_runner.py --quiet
+python3 tools/package_firmware.py openpal/firmware/build/esp32-default releases/openpal-local
+python3 releases/openpal-local/flash.py --port /dev/ttyUSB0 --dry-run
 ```
 
----
+主机测试需要 GCC；小智音频测试需要系统 `libopus`（Debian/Ubuntu 包名 `libopus0`）。发布包从 IDF 元数据读取芯片、地址、频率和所有镜像，包含 SHA-256 清单；拒绝缺失、空镜像和地址重叠。包内 `flash.py` 可从任意目录执行，省略 `--dry-run` 才会烧录。
 
-## 📄 知识产权与开源协议
+本轮已在本机生成 13 个通过完整性校验的包，位于 `releases/refactor-20261015/`；构建产物被 Git 忽略。各包对应的配置、大小与哈希见 [验证清单](docs/verification-2026-10-15.json)。
 
-本项目遵循 **[Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International (CC BY-NC-ND 4.0)](https://creativecommons.org/licenses/by-nc-nd/4.0/)** 严格非商业开源许可：
+固件不会在 NVS 初始化失败后自动擦除用户数据。遇到布局或版本不兼容时先备份并明确选择恢复方式。构建通过和主机模型通过均不能代替上板测试；本轮验证结果、接线验收和剩余边界见 [重构核对记录](docs/refactor-review-2026-10-15.md)。原有 `openharmony-certification/review/` 复核材料保持原样。
 
-- ❌ **严禁商用**：任何个人或组织不得将本项目源码、编译产物或衍生版本用于任何商业盈利目的。
-- ❌ **禁止演绎与分发修改版**：未经授权不得散布基于本项目修改后的二次分发版本。
-- 🔒 **权利保留**：作者保留对本平台代码与架构的所有版权与法律追责权利。
+## 许可
+
+保留仓库 [LICENSE](LICENSE) 及各子项目、第三方文件原有许可和版权声明；本轮未变更授权。

@@ -4,6 +4,7 @@
  */
 
 #include "los_task.h"
+#include "adapter_lock.h"
 #include <string.h>
 #include <stdlib.h>
 #include "freertos/FreeRTOS.h"
@@ -20,16 +21,10 @@ typedef struct {
 } LosTaskEntry;
 
 static LosTaskEntry s_taskTable[LOSCFG_BASE_CORE_TSK_LIMIT];
-static SemaphoreHandle_t s_taskTableMutex = NULL;
-static BOOL s_taskInitialized = FALSE;
-
-static void InitTaskTableIfNeeded(void)
+static _Atomic(SemaphoreHandle_t) s_taskTableMutex;
+static bool InitTaskTableIfNeeded(void)
 {
-    if (!s_taskInitialized) {
-        s_taskTableMutex = xSemaphoreCreateMutex();
-        memset(s_taskTable, 0, sizeof(s_taskTable));
-        s_taskInitialized = TRUE;
-    }
+    return adapter_mutex(&s_taskTableMutex) != NULL;
 }
 
 static UBaseType_t LosPrioToFreeRTOS(UINT16 losPrio)
@@ -39,15 +34,6 @@ static UBaseType_t LosPrioToFreeRTOS(UINT16 losPrio)
     }
     UBaseType_t maxPrio = configMAX_PRIORITIES - 1;
     return maxPrio - (losPrio * maxPrio / LOS_TASK_PRIORITY_LOWEST);
-}
-
-static UINT16 FreeRTOSToLosPrio(UBaseType_t frPrio)
-{
-    UBaseType_t maxPrio = configMAX_PRIORITIES - 1;
-    if (frPrio > maxPrio) {
-        frPrio = maxPrio;
-    }
-    return (UINT16)((maxPrio - frPrio) * LOS_TASK_PRIORITY_LOWEST / maxPrio);
 }
 
 static void LosTaskWrapper(void *pvParameters)
@@ -86,7 +72,7 @@ UINT32 LOS_TaskCreate(UINT32 *puwTaskID, TSK_INIT_PARAM_S *pstInitParam)
         return LOS_ERRNO_TSK_PRIOR_ERROR;
     }
 
-    InitTaskTableIfNeeded();
+    if (!InitTaskTableIfNeeded()) return LOS_ERRNO_TSK_NOT_CREATED;
 
     xSemaphoreTake(s_taskTableMutex, portMAX_DELAY);
     uint32_t allocatedId = 0xFFFFFFFF;
@@ -97,9 +83,8 @@ UINT32 LOS_TaskCreate(UINT32 *puwTaskID, TSK_INIT_PARAM_S *pstInitParam)
             break;
         }
     }
-    xSemaphoreGive(s_taskTableMutex);
-
     if (allocatedId == 0xFFFFFFFF) {
+        xSemaphoreGive(s_taskTableMutex);
         return LOS_ERRNO_TSK_NOT_CREATED;
     }
 
@@ -125,99 +110,75 @@ UINT32 LOS_TaskCreate(UINT32 *puwTaskID, TSK_INIT_PARAM_S *pstInitParam)
     );
 
     if (ret != pdPASS) {
-        xSemaphoreTake(s_taskTableMutex, portMAX_DELAY);
         s_taskTable[allocatedId].inUse = FALSE;
         xSemaphoreGive(s_taskTableMutex);
         return LOS_ERRNO_TSK_NOT_CREATED;
     }
 
     *puwTaskID = allocatedId;
-    return LOS_OK;
-}
-
-UINT32 LOS_TaskDelete(UINT32 uwTaskID)
-{
-    InitTaskTableIfNeeded();
-    if (uwTaskID >= LOSCFG_BASE_CORE_TSK_LIMIT) {
-        return LOS_ERRNO_TSK_NOT_CREATED;
-    }
-
-    xSemaphoreTake(s_taskTableMutex, portMAX_DELAY);
-    if (!s_taskTable[uwTaskID].inUse) {
-        xSemaphoreGive(s_taskTableMutex);
-        return LOS_ERRNO_TSK_NOT_CREATED;
-    }
-
-    TaskHandle_t handle = s_taskTable[uwTaskID].xTask;
-    s_taskTable[uwTaskID].inUse = FALSE;
-    s_taskTable[uwTaskID].xTask = NULL;
     xSemaphoreGive(s_taskTableMutex);
-
-    if (handle != NULL && handle != xTaskGetCurrentTaskHandle()) {
-        vTaskDelete(handle);
-    }
     return LOS_OK;
 }
 
-UINT32 LOS_TaskDelay(UINT32 uwTick)
+UINT32 LOS_TaskDelete(UINT32 id)
 {
-    vTaskDelay((TickType_t)uwTick);
+    if (!InitTaskTableIfNeeded() || !id || id >= LOSCFG_BASE_CORE_TSK_LIMIT) return LOS_ERRNO_TSK_NOT_CREATED;
+    xSemaphoreTake(s_taskTableMutex, portMAX_DELAY);
+    if (!s_taskTable[id].inUse) { xSemaphoreGive(s_taskTableMutex); return LOS_ERRNO_TSK_NOT_CREATED; }
+    TaskHandle_t handle = s_taskTable[id].xTask;
+    bool self = handle == xTaskGetCurrentTaskHandle();
+    if (!self) vTaskDelete(handle);
+    s_taskTable[id].inUse = FALSE;
+    s_taskTable[id].xTask = NULL;
+    xSemaphoreGive(s_taskTableMutex);
+    if (self) vTaskDelete(NULL); /* Must never return to the caller. */
     return LOS_OK;
 }
-
-UINT32 LOS_TaskSuspend(UINT32 uwTaskID)
+UINT32 LOS_TaskDelay(UINT32 ticks)
 {
-    InitTaskTableIfNeeded();
-    if (uwTaskID >= LOSCFG_BASE_CORE_TSK_LIMIT || !s_taskTable[uwTaskID].inUse) {
-        return LOS_ERRNO_TSK_NOT_CREATED;
-    }
-    vTaskSuspend(s_taskTable[uwTaskID].xTask);
+    if (xPortInIsrContext()) return LOS_ERRNO_TSK_NOT_CREATED;
+    vTaskDelay(ticks);
     return LOS_OK;
 }
-
-UINT32 LOS_TaskResume(UINT32 uwTaskID)
+static UINT32 control_task(UINT32 id, unsigned operation, UINT16 priority)
 {
-    InitTaskTableIfNeeded();
-    if (uwTaskID >= LOSCFG_BASE_CORE_TSK_LIMIT || !s_taskTable[uwTaskID].inUse) {
-        return LOS_ERRNO_TSK_NOT_CREATED;
+    if (!InitTaskTableIfNeeded() || !id || id >= LOSCFG_BASE_CORE_TSK_LIMIT) return LOS_ERRNO_TSK_NOT_CREATED;
+    if (priority > LOS_TASK_PRIORITY_LOWEST) return LOS_ERRNO_TSK_PRIOR_ERROR;
+    xSemaphoreTake(s_taskTableMutex, portMAX_DELAY);
+    if (!s_taskTable[id].inUse) { xSemaphoreGive(s_taskTableMutex); return LOS_ERRNO_TSK_NOT_CREATED; }
+    TaskHandle_t handle = s_taskTable[id].xTask;
+    bool suspend_self = operation == 0 && handle == xTaskGetCurrentTaskHandle();
+    if (operation == 0 && !suspend_self) vTaskSuspend(handle);
+    else if (operation == 1) vTaskResume(handle);
+    else if (operation == 2) {
+        s_taskTable[id].usPrio = priority;
+        vTaskPrioritySet(handle, LosPrioToFreeRTOS(priority));
     }
-    vTaskResume(s_taskTable[uwTaskID].xTask);
+    xSemaphoreGive(s_taskTableMutex);
+    if (suspend_self) vTaskSuspend(NULL);
     return LOS_OK;
 }
-
-UINT32 LOS_TaskPriSet(UINT32 uwTaskID, UINT16 usTaskPrio)
+UINT32 LOS_TaskSuspend(UINT32 id) { return control_task(id, 0, 0); }
+UINT32 LOS_TaskResume(UINT32 id) { return control_task(id, 1, 0); }
+UINT32 LOS_TaskPriSet(UINT32 id, UINT16 priority) { return control_task(id, 2, priority); }
+UINT16 LOS_TaskPriGet(UINT32 id)
 {
-    InitTaskTableIfNeeded();
-    if (uwTaskID >= LOSCFG_BASE_CORE_TSK_LIMIT || !s_taskTable[uwTaskID].inUse) {
-        return LOS_ERRNO_TSK_NOT_CREATED;
-    }
-    if (usTaskPrio > LOS_TASK_PRIORITY_LOWEST) {
-        return LOS_ERRNO_TSK_PRIOR_ERROR;
-    }
-    s_taskTable[uwTaskID].usPrio = usTaskPrio;
-    vTaskPrioritySet(s_taskTable[uwTaskID].xTask, LosPrioToFreeRTOS(usTaskPrio));
-    return LOS_OK;
+    if (!InitTaskTableIfNeeded() || !id || id >= LOSCFG_BASE_CORE_TSK_LIMIT) return LOS_TASK_PRIORITY_LOWEST;
+    xSemaphoreTake(s_taskTableMutex, portMAX_DELAY);
+    UINT16 priority = s_taskTable[id].inUse ? s_taskTable[id].usPrio : LOS_TASK_PRIORITY_LOWEST;
+    xSemaphoreGive(s_taskTableMutex);
+    return priority; /* Requested priority, not an exact scheduler priority. */
 }
-
-UINT16 LOS_TaskPriGet(UINT32 uwTaskID)
-{
-    InitTaskTableIfNeeded();
-    if (uwTaskID >= LOSCFG_BASE_CORE_TSK_LIMIT || !s_taskTable[uwTaskID].inUse) {
-        return (UINT16)LOS_TASK_PRIORITY_LOWEST;
-    }
-    return FreeRTOSToLosPrio(uxTaskPriorityGet(s_taskTable[uwTaskID].xTask));
-}
-
 UINT32 LOS_CurTaskIDGet(VOID)
 {
-    InitTaskTableIfNeeded();
-    TaskHandle_t cur = xTaskGetCurrentTaskHandle();
-    for (uint32_t i = 1; i < LOSCFG_BASE_CORE_TSK_LIMIT; i++) {
-        if (s_taskTable[i].inUse && s_taskTable[i].xTask == cur) {
-            return i;
-        }
-    }
-    return 0; /* Fallback / system task */
+    if (!InitTaskTableIfNeeded()) return 0;
+    xSemaphoreTake(s_taskTableMutex, portMAX_DELAY);
+    TaskHandle_t current = xTaskGetCurrentTaskHandle();
+    UINT32 id = 0;
+    for (unsigned i = 1; i < LOSCFG_BASE_CORE_TSK_LIMIT; ++i)
+        if (s_taskTable[i].inUse && s_taskTable[i].xTask == current) { id = i; break; }
+    xSemaphoreGive(s_taskTableMutex);
+    return id;
 }
 
 UINT32 LOS_MS2Tick(UINT32 millisec)

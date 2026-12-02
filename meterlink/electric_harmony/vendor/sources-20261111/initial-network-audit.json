@@ -1,0 +1,37 @@
+[
+  {
+    "name": "phm_board",
+    "url": "https://gitee.com/PowerHarmony/device_board_openvalley/raw/master/niobeu4/README_zh.md",
+    "status": 404,
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "name": "phm_soc",
+    "url": "https://gitee.com/PowerHarmony/device_soc_esp/raw/master/README_zh.md",
+    "status": 404,
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "name": "phm_vendor",
+    "url": "https://gitee.com/PowerHarmony/vendor_openvalley/raw/master/README_zh.md",
+    "status": 404,
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "name": "acts_tree",
+    "url": "https://api.github.com/repos/openharmony/xts_acts/git/trees/OpenHarmony-v3.2-Release?recursive=1",
+    "status": 403,
+    "error": "HTTP Error 403: rate limit exceeded"
+  },
+  {
+    "name": "esp_soc_tree",
+    "url": "https://api.github.com/repos/openharmony/device_soc_esp/git/trees/master?recursive=1",
+    "status": 403,
+    "error": "HTTP Error 403: rate limit exceeded"
+  },
+  {
+    "name": "github_phm_org",
+    "url": "https://api.github.com/orgs/PowerHarmony/repos?per_page=100",
+    "error": "URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1000)>"
+  }
+]

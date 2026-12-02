@@ -1,193 +1,23 @@
-# 📡 esp-csi-radar
+# CSI Radar — 无线感知实验
 
-**Turn any $5 ESP32 into a WiFi presence radar — no camera, no wearable, no cloud.**
+使用 ESP32 接收到的真实 Wi-Fi CSI，估计环境运动和存在。需要同一网络中的 AP 与持续流量，不能用静止网页证明感知有效。默认没有额外传感器；呼吸估计仅是相位处理实验，未经测量验证。
 
-ESP32 listens to ordinary WiFi packets and reads the **Channel State Information (CSI)**
-— tiny distortions in the radio waves caused by people moving, breathing, even
-shifting in a chair. One board, one USB cable, a browser dashboard. That's it.
+配置 `CSI Radar Configuration` 下的 SSID、密码、阈值与可选 MQTT。启动后使用串口打印的地址访问 `/` 或 `/api/status`。保持空房且链路稳定完成校准；换位置、天线、AP 或信道后重新校准。
 
-```
- 👤 human moves  ──►  WiFi multipath changes  ──►  ESP32 CSI  ──►  web dashboard
-```
+重构将 Wi-Fi 回调限制为复制有限 CSI 数据并零等待入队，工作任务执行滑窗累加统计。处理无效首字节、变化的载波数量和不递增时间戳；32 帧预热期间标为 `calibrating`，超过 2 秒无样本标为 `stale` 并撤销存在状态。相位滤波与呼吸计算使用真实时间戳，未知值输出 0；单载波相位仍受硬件偏移、多径与运动干扰。
 
-[中文文档](./README_zh.md) · [Architecture](./docs/architecture.md)
+上板核对：空房校准、有人进入/移动/离开、停止网络流量、恢复流量与重新校准；查看 `calibrating` / `stale` 及原始样本数。记录误报、漏报、流量和环境，不把主机合成数据测试写成真实房间精度或呼吸测量精度。
 
----
+## 配置、构建与验证
 
-## ✨ Features
-
-| Feature | Status |
-|---|---|
-| Real-time presence detection (empty / occupied) | ✅ |
-| Motion energy + adaptive baseline | ✅ |
-| Per-subcarrier amplitude & variance plots | ✅ |
-| Live WebSocket dashboard (dark UI) | ✅ |
-| Crude breathing-rate estimate | 🚧 experimental |
-| Home Assistant MQTT discovery | ✅ |
-| Matter occupancy sensor | 🔜 planned |
-| Multi-node mesh sensing | 🔜 planned |
-
-- **Privacy-first** — nothing leaves your LAN. No camera. No microphone.
-- **One-file firmware** — pure ESP-IDF, no Arduino, no cloud SDK.
-- **Cheap** — works on a bare ESP32 DevKit (~$5). No extra sensors needed.
-- **Visual wow** — animated orb + spectrogram, perfect for videos.
-
----
-
-## 🧰 Hardware
-
-| Part | Notes | Price |
-|---|---|---|
-| ESP32 DevKit (or ESP32-S3 / C3) | any board with WiFi | ~$3–8 |
-| USB cable | power + flash | — |
-| (optional) 2nd ESP32 | as a dedicated "illuminator" transmitter | ~$4 |
-
-> A home WiFi router already fills the room with radio waves — those packets are
-> enough to get started. For best results, have *some* WiFi traffic (phones,
-> IoT devices, or a second ESP32 sending packets).
-
----
-
-## 🚀 Quick start
-
-### 1. Install ESP-IDF (once)
+在仓库根目录执行：
 
 ```bash
-# Linux / WSL2
-sudo apt-get install git wget flex bison gperf python3 python3-pip \
-  python3-venv cmake ninja-build ccache libffi-dev libssl-dev dfu-util libusb-1.0-0
-
-# ESP-IDF ships in-repo (v5.5.1) — from the workspace root:
-cd ../../esp/esp-idf && ./install.sh esp32
-. ../../esp/esp-idf/export.sh
+./build_all.sh esp-csi-radar --menuconfig
+./build_all.sh esp-csi-radar
+./build_all.sh esp-csi-radar --flash /dev/ttyUSB0
 ```
 
-### 2. Configure WiFi
+使用 ESP-IDF v5.5.1，目标 ESP32。构建目录为 `firmware/build/esp32-default/`；其他配置需在所有命令中保持相同 `--profile`。本轮已做交叉编译，未连接实体设备；具体结果见 [重构核对记录](../docs/refactor-review-2026-10-15.md)。
 
-```bash
-cd firmware
-idf.py menuconfig
-#  → CSI Radar Configuration
-#     WiFi SSID / WiFi Password / hostname
-```
-
-### 3. Build & flash
-
-```bash
-idf.py set-target esp32     # or esp32s3 / esp32c3
-idf.py build
-idf.py -p /dev/ttyUSB0 flash monitor
-```
-
-**WSL2 users:** attach the serial port first (`tools/flash_wsl.sh` has the commands).
-
-### 4. Open the dashboard
-
-```
-http://csi-radar.local
-http://<ip printed in serial log>
-```
-
-1. Leave the room **empty** for ~15 seconds.
-2. Press **Recalibrate baseline**.
-3. Walk back in — the orb turns green. 🎉
-
----
-
-## 🖼️ Dashboard
-
-- **Presence orb** — glows green when someone is detected
-- **Live score chart** — presence score + motion energy over time
-- **CSI amplitude** — per-subcarrier signal strength (64 bars)
-- **CSI variance** — the "motion signature" heatmap
-
----
-
-## 🧠 How it works
-
-```
-raw CSI (int8 I/Q)
-   ↓
-per-subcarrier amplitude  |I + jQ|
-   ↓
-temporal variance over sliding window (32 frames)
-   ↓
-motion_energy = mean(variance across 64 subcarriers)
-   ↓
-adaptive baseline (EMA of quiet-room energy)
-   ↓
-presence = motion_energy > baseline × threshold
-```
-
-More detail in [docs/architecture.md](./docs/architecture.md).
-
----
-
-## 📁 Repository layout
-
-```
-esp-csi-radar/
-├── firmware/               ESP-IDF project
-│   ├── main/
-│   │   ├── main.c          boot, CSI callback, publish task
-│   │   ├── csi_processor.c signal processing + presence
-│   │   ├── wifi_manager.c  STA connect
-│   │   ├── web_server.c    HTTP + WebSocket
-│   │   └── web/index.html  dashboard (embedded at build time)
-│   ├── CMakeLists.txt
-│   └── sdkconfig.defaults
-├── tools/flash_wsl.sh      WSL2 flash helper
-├── docs/architecture.md
-└── LICENSE
-```
-
----
-
-## 🏠 Home Assistant (MQTT discovery)
-
-Enable in `idf.py menuconfig` → *CSI Radar Configuration* → *Enable Home Assistant MQTT discovery*,
-set the broker URI (`mqtt://homeassistant.local:1883`), flash, done. The device publishes:
-
-| Entity | Type | State topic |
-|---|---|---|
-| Presence | `binary_sensor` (occupancy) | `csi_radar/state` → `presence` |
-| Motion Energy | `sensor` | `csi_radar/state` → `energy` |
-| Presence Score | `sensor` | `csi_radar/state` → `score` |
-| Breathing Rate | `sensor` (bpm) | `csi_radar/state` → `breath` |
-
-Discovery configs are retained on `homeassistant/.../config`; availability on `csi_radar/status`.
-Topic prefix is configurable.
-
-## 🗺️ Roadmap
-
-- [x] Presence detection with adaptive baseline
-- [x] Real-time WebSocket dashboard
-- [ ] Breathing-rate (bandpass on CSI phase) — polish & validate
-- [ ] Gesture recognition (ML on CSI variance patterns)
-- [x] Home Assistant MQTT discovery
-- [ ] Matter occupancy sensor
-- [ ] Two-node TX/RX mode for higher sensitivity
-- [ ] 3D-printable enclosure
-
----
-
-## 🤝 Contributing
-
-PRs welcome. Ideas:
-
-- better DSP (STFT spectrogram, PCA on subcarriers)
-- ESP32-C6 WiFi 6 HE-LTF CSI
-- ESPHome custom component
-- more dashboard themes
-
----
-
-## ⚠️ Disclaimer
-
-CSI sensing is probabilistic, not medical-grade. Do not use as a sole
-safety / medical device. Performance depends heavily on environment,
-router placement, and WiFi traffic.
-
-## License
-
-[MIT](./LICENSE)
+许可保留原项目 [LICENSE](LICENSE)。

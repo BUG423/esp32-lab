@@ -9,6 +9,8 @@
 #include "sdkconfig.h"
 
 #include "buttons.h"
+#include "lab_button.h"
+#include "esp_timer.h"
 #include "macros.h"
 
 static const char *TAG = "buttons";
@@ -26,32 +28,30 @@ static void btn_task(void *arg)
 {
     int n = CONFIG_DECKPAD_NUM_BUTTONS;
     if (n > 4) n = 4;
-    bool last[4] = {false};
-    int held_ms[4] = {0};
+    lab_button_t buttons[4] = {0};
     bool long_fired[4] = {false};
 
     while (1) {
         for (int i = 0; i < n; i++) {
-            bool pressed = gpio_get_level(BTN_GPIOS[i]) == 0; /* active low */
+            uint64_t now = esp_timer_get_time() / 1000;
+            int edge = lab_button_update(&buttons[i], gpio_get_level(BTN_GPIOS[i]) == 0, now, 40);
+            bool pressed = buttons[i].pressed;
 
             if (pressed) {
-                held_ms[i] += 30;
                 /* button 0: long-press switches layer */
-                if (i == 0 && held_ms[i] >= LONG_PRESS_MS && !long_fired[i]) {
+                if (i == 0 && now - buttons[i].pressed_ms >= LONG_PRESS_MS && !long_fired[i]) {
                     int L = macros_cycle_layer();
                     ESP_LOGI(TAG, "long-press -> layer %d", L);
                     long_fired[i] = true;
                 }
-            } else if (last[i]) {
+            } else if (edge == -1) {
                 /* release */
                 if (!long_fired[i]) {
                     ESP_LOGI(TAG, "button %d -> macro %d (L%d)", i, i, macros_get_layer());
                     macros_run(i);
                 }
-                held_ms[i] = 0;
                 long_fired[i] = false;
             }
-            last[i] = pressed;
         }
         vTaskDelay(pdMS_TO_TICKS(30));
     }
@@ -63,15 +63,18 @@ esp_err_t buttons_init(void)
     if (n > 4) n = 4;
 
     for (int i = 0; i < n; i++) {
+        if (!GPIO_IS_VALID_GPIO(BTN_GPIOS[i]) || BTN_GPIOS[i] == CONFIG_DECKPAD_LED_GPIO) return ESP_ERR_INVALID_ARG;
+        for (int j = 0; j < i; ++j) if (BTN_GPIOS[j] == BTN_GPIOS[i]) return ESP_ERR_INVALID_ARG;
         gpio_config_t io = {
             .pin_bit_mask = 1ULL << BTN_GPIOS[i],
             .mode = GPIO_MODE_INPUT,
             .pull_up_en = GPIO_PULLUP_ENABLE,
         };
-        gpio_config(&io);
+        esp_err_t err = gpio_config(&io);
+        if (err != ESP_OK) return err;
     }
 
-    xTaskCreate(btn_task, "buttons", 3072, NULL, 6, NULL);
+    if (xTaskCreate(btn_task, "buttons", 3072, NULL, 6, NULL) != pdPASS) return ESP_ERR_NO_MEM;
     ESP_LOGI(TAG, "%d buttons ready (btn0 long-press = next layer)", n);
     return ESP_OK;
 }

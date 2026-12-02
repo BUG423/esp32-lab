@@ -4,6 +4,7 @@
  */
 
 #include <string.h>
+#include <stdio.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/event_groups.h"
 #include "esp_wifi.h"
@@ -35,7 +36,10 @@ esp_err_t wifi_manager_start(void)
     ap.ap.ssid_len = strlen((char *)ap.ap.ssid);
     ap.ap.channel = 6;
     ap.ap.max_connection = 4;
-    ap.ap.authmode = WIFI_AUTH_OPEN;
+    size_t password_len = strlen(CONFIG_DECKPAD_AP_PASSWORD);
+    if (password_len && (password_len < 8 || password_len > 63)) return ESP_ERR_INVALID_ARG;
+    strlcpy((char *)ap.ap.password, CONFIG_DECKPAD_AP_PASSWORD, sizeof(ap.ap.password));
+    ap.ap.authmode = password_len ? WIFI_AUTH_WPA2_PSK : WIFI_AUTH_OPEN;
 
     ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
     ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &ap));

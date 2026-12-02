@@ -1,0 +1,23 @@
+user ml-b81f3fc62e74
+topic write meterlink/standalone/ml-b81f3fc62e74/telemetry
+
+user ml-84c7bb54b108
+topic write meterlink/standalone/ml-84c7bb54b108/telemetry
+topic write meterlink/standalone/ml-84c7bb54b108/status
+topic read meterlink/standalone/ml-84c7bb54b108/ack
+
+user meterlink-collector
+topic read meterlink/standalone/+/telemetry
+topic read meterlink/standalone/ml-84c7bb54b108/status
+topic write meterlink/standalone/ml-84c7bb54b108/ack
+
+user meterlink-upstream-bridge
+# All boards have migrated to direct private MQTT.
+topic deny #
+
+user meterlink-operator
+topic read meterlink/standalone/+/telemetry
+topic read meterlink/standalone/+/status
+topic read meterlink/standalone/+/ack
+topic read $SYS/#
+topic readwrite meterlink/ops/#

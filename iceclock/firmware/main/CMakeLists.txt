@@ -4,6 +4,7 @@ idf_component_register(
         "hub75.c"
         "clock_face.c"
         "ds3231.c"
+        "calendar.c"
         "time_service.c"
     INCLUDE_DIRS
         "."

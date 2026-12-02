@@ -1,0 +1,1637 @@
+{
+  "schema": 1,
+  "recorded_at_utc": "2026-11-04T01:19:23.620880+00:00",
+  "official_sdk_acquired": false,
+  "public_reference_repositories": [
+    {
+      "name": "device_board_openvalley",
+      "origin": "https://github.com/openharmony/device_board_openvalley.git",
+      "revision": "dd99cf0daa79c195d3a06e344aa29cd69b60cfbd",
+      "default_branch": "master",
+      "kind": "upstream_openharmony_reference_not_powerharmony_sdk",
+      "target": "ESP32U4WDH / NiobeU4",
+      "root_license": "Apache-2.0; individual file licenses and EULA/NOTICE retained",
+      "export": "non-figure tracked worktree files",
+      "local_path": "meterlink/electric_harmony/vendor/sources-20261104/openharmony-reference/device_board_openvalley",
+      "files": [
+        {
+          "path": "BUILD.gn",
+          "bytes": 774,
+          "sha256": "8890b18fc4188d8a476272849e8d62752149b96d9b66c8ce01c6fcc9232d1696"
+        },
+        {
+          "path": "CODEOWNERS",
+          "bytes": 638,
+          "sha256": "b562b04555c6763818372318f059167922c9c8b9d06e8dbd16f4e82dc7e5f1a7"
+        },
+        {
+          "path": "EULA",
+          "bytes": 8953,
+          "sha256": "88605062437bdd9c3c8608e0e52e53e1329b7d10fe05a74c71028e75a2167d9a"
+        },
+        {
+          "path": "Kconfig.liteos_m.boards",
+          "bytes": 705,
+          "sha256": "47530a2f747ca97716ca5a735bbfb39c8e4da195144abed6980ca0d3108f2cc1"
+        },
+        {
+          "path": "Kconfig.liteos_m.defconfig.boards",
+          "bytes": 682,
+          "sha256": "079d36aee60fc305965d4a7d1e2e137400da8192d30132e2b2bbdc97af1c8a77"
+        },
+        {
+          "path": "Kconfig.liteos_m.shields",
+          "bytes": 680,
+          "sha256": "f35f7c24b58e4a3bad591e6a339f9121b2ea2e69d66fc155a3130588464d0cf5"
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 11558,
+          "sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6"
+        },
+        {
+          "path": "OAT.xml",
+          "bytes": 4790,
+          "sha256": "d49f9f39cfd2774d692e0e246204ee1c2277c6ee28ab566476510eac16d6c7ff"
+        },
+        {
+          "path": "README_zh.md",
+          "bytes": 1896,
+          "sha256": "14b64a633deda9143143b5428bd648265526d38f09ebd65ae088325c4acc3a1c"
+        },
+        {
+          "path": "niobeu4/BUILD.gn",
+          "bytes": 2258,
+          "sha256": "41443f9baba5ddfc7437186e8c7bf981200c38220989a1916f97ed458a45a65b"
+        },
+        {
+          "path": "niobeu4/Kconfig.liteos_m.board",
+          "bytes": 835,
+          "sha256": "35a446efda7f97d310ac587e27e52d52c61c17ce1f786f4466ca33b158d7f588"
+        },
+        {
+          "path": "niobeu4/Kconfig.liteos_m.defconfig.board",
+          "bytes": 662,
+          "sha256": "828f75d166ab4cec74bc84f5a31d52d1f91a8af27460cc1a0c8a19616ac440a1"
+        },
+        {
+          "path": "niobeu4/NOTICE",
+          "bytes": 1870,
+          "sha256": "40507eb71e5aad76add49ca5d906a67b1acd570439a3d8073f49e331fbb403b2"
+        },
+        {
+          "path": "niobeu4/README_zh.md",
+          "bytes": 11445,
+          "sha256": "3dbe7e1db1f935809c4c2da07c952d73a395b558248dc8849f50a2a9a22b658b"
+        },
+        {
+          "path": "niobeu4/liteos_m/BUILD.gn",
+          "bytes": 929,
+          "sha256": "bee3608357be74d11547417f527fd75338cdf42aa91b96870393baa31d42449b"
+        },
+        {
+          "path": "niobeu4/liteos_m/arch/BUILD.gn",
+          "bytes": 823,
+          "sha256": "1feed8cf9c92cd2917c9a0284778741921b275725e04ee97b2ccd141cf635436"
+        },
+        {
+          "path": "niobeu4/liteos_m/arch/los_arch_atomic.h",
+          "bytes": 917,
+          "sha256": "26b0b3f824e0ba2abd50fbfd931fe271a0c93f88732edff515e0259707dc924e"
+        },
+        {
+          "path": "niobeu4/liteos_m/arch/los_arch_context.h",
+          "bytes": 2611,
+          "sha256": "c4da77f7df0af63490064dc23ce38d0c59afc2d5a603ca3a8f73f314a425dc24"
+        },
+        {
+          "path": "niobeu4/liteos_m/arch/los_arch_interrupt.h",
+          "bytes": 7048,
+          "sha256": "8dc0a5b4cbb92402194771953b2ddf6a46cbd89e22a9ab9962d0493daebcf12a"
+        },
+        {
+          "path": "niobeu4/liteos_m/arch/los_arch_macro.h",
+          "bytes": 5786,
+          "sha256": "e1a01ae12539cbf8bcfe0ea140d22ae8b9b3d66b26cf6021db96e2be9a3ef368"
+        },
+        {
+          "path": "niobeu4/liteos_m/arch/los_arch_regs.h",
+          "bytes": 8777,
+          "sha256": "81544bd0caf9442f9887f190952eba5925b29b0e8e6d0bf347eea2a32abc4dc3"
+        },
+        {
+          "path": "niobeu4/liteos_m/arch/los_arch_timer.h",
+          "bytes": 2536,
+          "sha256": "440a2136801d48f632e22f4e99d9a25eec036b53236855c9cfd16f5294507100"
+        },
+        {
+          "path": "niobeu4/liteos_m/arch/los_context.c",
+          "bytes": 2951,
+          "sha256": "b23433b0b91163872945d8692ed1ba788087f279e87647072320197a8e2e8e63"
+        },
+        {
+          "path": "niobeu4/liteos_m/arch/los_interrupt.c",
+          "bytes": 2948,
+          "sha256": "b3a5217ddad99a00faccc6c6dcb9a7da81e8516e991345fc0d71fb3199508e7c"
+        },
+        {
+          "path": "niobeu4/liteos_m/config.gni",
+          "bytes": 2423,
+          "sha256": "0f984fcea396d3675cb800f80d6e4b61597104344dbb3a879997b59643d7f337"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/BUILD.gn",
+          "bytes": 819,
+          "sha256": "9190fd75de7b8ee671178a4f066d03c200f866bf581420cb53e9f187b39506b4"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/drivers/BUILD.gn",
+          "bytes": 802,
+          "sha256": "8aa5c94f44353a6e133aa8474eb759c90ed7542b5128598466fc10e2a31c5808"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/drivers/bluetooth_lite/BUILD.gn",
+          "bytes": 1182,
+          "sha256": "a3625d30bd922af191f36c3468c5a432164900475524bbd7f2e8c83bc6c96c10"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/drivers/bluetooth_lite/blegap.h",
+          "bytes": 8827,
+          "sha256": "12a6ba8cab4ef584491392857bf7ad1cee9fc4d64b7c347232ffa64f12decdb1"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/drivers/bluetooth_lite/bluetooth_device.c",
+          "bytes": 8922,
+          "sha256": "aa66fa1f7a14cf5771e1dac2b4b1f96d597527b4a86e759bb7b47a0d96a1eec3"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/drivers/bluetooth_lite/bluetooth_device.h",
+          "bytes": 6315,
+          "sha256": "f03472744851a40a769f1623d16808528344099cbc7bfb316c5759f9b2f2384b"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/drivers/bluetooth_lite/bluetooth_service.c",
+          "bytes": 9240,
+          "sha256": "b8d9b14cb8f38b1c3f94c2fc3d0910d0e0b12baeaf188780d12249fe83324646"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/drivers/bluetooth_lite/bluetooth_service.h",
+          "bytes": 8878,
+          "sha256": "e4c4cd129d3d850d4f2eab566e37668a061dda3896dee563b3f5ea662bb22a92"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/drivers/wifi_lite/BUILD.gn",
+          "bytes": 1245,
+          "sha256": "465cb6527fef849bcbdb63ed3142d590b8374f2f166747bf9ad19bb1ed76c99a"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/drivers/wifi_lite/esp_wifi_wpa.c",
+          "bytes": 3882,
+          "sha256": "722feb07cb4b490c8f8f609ddf6c1e98c160ceab46affd5a5bd2811993d15acf"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/drivers/wifi_lite/wifi_device.c",
+          "bytes": 28757,
+          "sha256": "b892e9444b0e864f33131517900f705ff6378142c0bf8c1627fd4867b18500d2"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/iot_hardware/wifiiot_lite/BUILD.gn",
+          "bytes": 1155,
+          "sha256": "c25a69fe40fc245880934e970cff8f3fd14059ccaac15811fbd9a7db6c7f855c"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/iot_hardware/wifiiot_lite/hal_iot_flash.c",
+          "bytes": 3655,
+          "sha256": "5b082bcf20bb3177ac00bc38698522e6dbf65aa1a9cfe48b8b8a93906afa74b8"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/iot_hardware/wifiiot_lite/hal_iot_gpio.c",
+          "bytes": 7678,
+          "sha256": "00f9eaa68890133376ff3c64868d2e58b9c3d9a27810b03efcd4650229756151"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/iot_hardware/wifiiot_lite/hal_iot_i2c.c",
+          "bytes": 7799,
+          "sha256": "797906ac008a7cd5799ec35570095c89da60f43d6d26a689147c1b5c50b2469a"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/iot_hardware/wifiiot_lite/hal_iot_pwm.c",
+          "bytes": 4519,
+          "sha256": "104e44dbf5474e5a27e5eef32512462b50c6f3805c965ecf03f79f394b608fc8"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/iot_hardware/wifiiot_lite/hal_iot_uart.c",
+          "bytes": 7844,
+          "sha256": "b629e6ad252ed372ced8a4c78e9c84bb9d5f7306881dbddb317010c4158704fc"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/iot_hardware/wifiiot_lite/hal_iot_watchdog.c",
+          "bytes": 2200,
+          "sha256": "0047d8a7729f788fb47e903270f9cccc79e3c6a6e99a9e6e1b6a1425a885073c"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/iot_hardware/wifiiot_lite/hal_lowpower.c",
+          "bytes": 1407,
+          "sha256": "c330c3669704f84d0c2b124798d16f1c26db39bf05dafbe2f58368ab08b05de9"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/iot_hardware/wifiiot_lite/hal_reset.c",
+          "bytes": 746,
+          "sha256": "df7d9e3ea27dab5c106922d579d2dd2fc05d189959002ec83d3eba88466796f8"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/log/BUILD.gn",
+          "bytes": 1042,
+          "sha256": "d5106daea0a2e25dcf347437b3f0d469272fd3042fa058458d79d849003a3d6a"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/log/log.c",
+          "bytes": 3399,
+          "sha256": "246ef80f5de70a19a2cca6df9a1dd747aa1675c333c2c02027d5260b8a03c52b"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/memory/BUILD.gn",
+          "bytes": 868,
+          "sha256": "90f2825275f2827ded70f7f5ef2fb82215d5ee9579e47b25ebc1b776140b9db9"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/memory/ohos_mem_pool.c",
+          "bytes": 936,
+          "sha256": "0431f5b7ea871a5917738b2f218648f8148d377c59637490edff6cd6c6aa0ccb"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/syscalls/BUILD.gn",
+          "bytes": 1074,
+          "sha256": "16a09144551288ee5cae9d306df0dcccaef99a7509278dfe3c6ba91cfad964d8"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/syscalls/syscalls.c",
+          "bytes": 2784,
+          "sha256": "e797a61981d24a602912e8960a212dd69f3b043d9885eb280af9cb2aea9effe2"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/update/BUILD.gn",
+          "bytes": 948,
+          "sha256": "fc85b25af1781d955630c85d93416cd79179f25579d866356016031de55d411d"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/update/update_adapter.c",
+          "bytes": 7445,
+          "sha256": "092ae34b34a7eb2cbf4890be28680e925d847daf4c6fc2540e4f46b20cfa3d58"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/utils/file/BUILD.gn",
+          "bytes": 799,
+          "sha256": "8118db68813b0dd8d21f545d7bcfc6e42a854feda0f9909cd44006160bdaf6d0"
+        },
+        {
+          "path": "niobeu4/liteos_m/hals/utils/file/hal_file.c",
+          "bytes": 4347,
+          "sha256": "25d736cc5388fbb547364c25771647b74a147ab40421e0f6b2ec42163541bb3d"
+        },
+        {
+          "path": "niobeu4/liteos_m/hdf_config/BUILD.gn",
+          "bytes": 1261,
+          "sha256": "0e6d17c1d094945e2e9b67d7be1eae277f3219d463c5d7678b59003eb9ab3862"
+        },
+        {
+          "path": "niobeu4/liteos_m/hdf_config/device_info.hcs",
+          "bytes": 4566,
+          "sha256": "f07c0d0cae721c252d50dba36fd55d68a273ab717f8f13975408ecb2b3c7a9fd"
+        },
+        {
+          "path": "niobeu4/liteos_m/hdf_config/hdf.hcs",
+          "bytes": 5606,
+          "sha256": "0e59e64d1703deb66fe8776d25f004508e6c0df3955f5065a6ba440bd204697c"
+        },
+        {
+          "path": "niobeu4/liteos_m/hdf_drivers/BUILD.gn",
+          "bytes": 896,
+          "sha256": "f5dfe3b6372d465baee385b2a4707b3238f826a697d6266e7978b4a01a18632d"
+        },
+        {
+          "path": "niobeu4/liteos_m/hdf_drivers/gpio/BUILD.gn",
+          "bytes": 1387,
+          "sha256": "56ee6eebe8a5decaac7f855c5db91bbab48afae7863f9df7e8cc3ebd4fcd4bf1"
+        },
+        {
+          "path": "niobeu4/liteos_m/hdf_drivers/gpio/gpio_esp32u4.c",
+          "bytes": 11637,
+          "sha256": "26214f46b45a2ec73f759843a1612a9c9dce9ac9b7f89e50fb19132998469032"
+        },
+        {
+          "path": "niobeu4/liteos_m/hdf_drivers/i2c/BUILD.gn",
+          "bytes": 1533,
+          "sha256": "136e2bc9e1f0155564573631150a2f41e69864c30492d1c346b67cbbc0c83354"
+        },
+        {
+          "path": "niobeu4/liteos_m/hdf_drivers/i2c/i2c_esp32u4.c",
+          "bytes": 10652,
+          "sha256": "5dd1b7a917223e927048c5e842bc9ce2c59bd98e97d9278d0abc52e8651ce2be"
+        },
+        {
+          "path": "niobeu4/liteos_m/hdf_drivers/pwm/BUILD.gn",
+          "bytes": 1532,
+          "sha256": "dc7c7055526809cc6c6815a3792bbc5615e1d6a19346d0ed28720b1e157c824d"
+        },
+        {
+          "path": "niobeu4/liteos_m/hdf_drivers/pwm/pwm_esp32u4.c",
+          "bytes": 13094,
+          "sha256": "20cdeb48624eb7e3f75c39646c67b539e3ec89130efc2cfe9a79b2cce7c6e1b7"
+        },
+        {
+          "path": "niobeu4/liteos_m/hdf_drivers/spi/BUILD.gn",
+          "bytes": 1531,
+          "sha256": "7d9043d7f877a3c0cc5ed201a615f07d5802205f9fa1235c0b6fad2156e8bf2f"
+        },
+        {
+          "path": "niobeu4/liteos_m/hdf_drivers/spi/spi_esp32u4.c",
+          "bytes": 9667,
+          "sha256": "c1e1c2c4e0cf0cffc4d8228217101e1564db97638e0ac2fc8a75ee65e8f3b0c2"
+        },
+        {
+          "path": "niobeu4/liteos_m/hdf_drivers/uart/BUILD.gn",
+          "bytes": 1534,
+          "sha256": "bb6211639f63145cb1e3758bfc0f28df1b340ee456ed27bd7bb85b71f85e7b79"
+        },
+        {
+          "path": "niobeu4/liteos_m/hdf_drivers/uart/uart_esp32u4.c",
+          "bytes": 16956,
+          "sha256": "840528704fa5965044df529ea3f13ab8d3b666435ada3aa071a781162dc71e15"
+        },
+        {
+          "path": "niobeu4/liteos_m/hdf_drivers/watchdog/BUILD.gn",
+          "bytes": 1395,
+          "sha256": "285f94cbe01380ebf07f078d5520da066f4ebee0e819531de6f67da9bb146095"
+        },
+        {
+          "path": "niobeu4/liteos_m/hdf_drivers/watchdog/watchdog_esp32u4.c",
+          "bytes": 10559,
+          "sha256": "6bd75eb60d25bebbccc07fbc93090145e992186a194e401e27269c55b22e948a"
+        },
+        {
+          "path": "niobeu4/liteos_m/target/BUILD.gn",
+          "bytes": 5477,
+          "sha256": "7a35b3f735e5c64986c559ee57def70bd12b647788b469571689ee63c905e606"
+        },
+        {
+          "path": "niobeu4/liteos_m/target/include/ohos_run.h",
+          "bytes": 1121,
+          "sha256": "ce48cd35f56c2525be220dd2f75d7cf75dd2ef40a1fdcdb50fdb8a495a3b52dc"
+        },
+        {
+          "path": "niobeu4/liteos_m/target/include/target_config.h",
+          "bytes": 5581,
+          "sha256": "35a0b7bdf968d8d6ec979e274565642eb831d5b27c9b8359e3c694bb28cee124"
+        },
+        {
+          "path": "niobeu4/liteos_m/target/include/uart.h",
+          "bytes": 969,
+          "sha256": "bcdfeedecc9641530972181fd0e586fcea5cdd4d579021cee08f34fda173092a"
+        },
+        {
+          "path": "niobeu4/liteos_m/target/src/target_startup.c",
+          "bytes": 3810,
+          "sha256": "6cf4a88af162ccd557dace6d093b983c6e6bd106710aae0d7970412b1200ef8a"
+        },
+        {
+          "path": "niobeu4/liteos_m/third_party_adapter/BUILD.gn",
+          "bytes": 778,
+          "sha256": "2e605b29f4f812c76e31e2f8c30e6364bf7817f510c2d288860c4c6274a234a6"
+        },
+        {
+          "path": "niobeu4/liteos_m/third_party_adapter/littlefs/BUILD.gn",
+          "bytes": 983,
+          "sha256": "46e74432a1b84d3db7d87a5a56913496e18e6a8e251abf4be5fea4ad9f51ba31"
+        },
+        {
+          "path": "niobeu4/liteos_m/third_party_adapter/littlefs/littlefs.c",
+          "bytes": 4907,
+          "sha256": "857c930c4aac6a21f9c6a8d9f45100bcb2442a926bcf7137d9b468bd3f462cdd"
+        },
+        {
+          "path": "niobeu4/liteos_m/third_party_adapter/littlefs/littlefs.h",
+          "bytes": 941,
+          "sha256": "d326f336a6b7d07ed31baa4c4315dd244af6f9e7bf0ad4556a62a97015486a2c"
+        },
+        {
+          "path": "niobeu4/liteos_m/third_party_adapter/littlefs/littlefs_ram.c",
+          "bytes": 4766,
+          "sha256": "3c645aa81e7518cf929aa6723e85fabf442cbe273a77029c5feebbf84f4533e1"
+        },
+        {
+          "path": "niobeu4/liteos_m/third_party_adapter/lwip-2.1/BUILD.gn",
+          "bytes": 2162,
+          "sha256": "9228fc2f76b2ef62ede9beedc9dacd59e7fce53cef7d78433dfb1193466337d5"
+        },
+        {
+          "path": "niobeu4/liteos_m/third_party_adapter/lwip-2.1/include/lwip/ip6_addr.h",
+          "bytes": 731,
+          "sha256": "542b58368b5038d817c31e550b4161e6b10623f924516f79c8fafd0262cd3971"
+        },
+        {
+          "path": "niobeu4/liteos_m/third_party_adapter/lwip-2.1/include/lwip/lwipopts.h",
+          "bytes": 12148,
+          "sha256": "d184e32b464b571c9f7b3099c8272f77d5a55cd3d7a006af0257d27fd5d88744"
+        },
+        {
+          "path": "niobeu4/liteos_m/third_party_adapter/mbedtls/BUILD.gn",
+          "bytes": 1045,
+          "sha256": "226724690692cd0feadb60e0755c8a21ec51d20f5aeb383ca61bc7040250f91a"
+        },
+        {
+          "path": "niobeu4/liteos_m/third_party_adapter/mbedtls/include/mbedtls/config.h",
+          "bytes": 5088,
+          "sha256": "64e5257a962286870647e70e481020c5eddfe86850739922f440cb7595344b06"
+        },
+        {
+          "path": "niobeu4/ohos.build",
+          "bytes": 178,
+          "sha256": "6a01d436b97128e773bf20e88f2854cede3877d597b10bd3205851ffe9b53f1c"
+        }
+      ]
+    },
+    {
+      "name": "vendor_openvalley",
+      "origin": "https://github.com/openharmony/vendor_openvalley.git",
+      "revision": "fb105e6c10906c2ef15a7444cc642c9433a17e40",
+      "default_branch": "master",
+      "kind": "upstream_openharmony_reference_not_powerharmony_sdk",
+      "target": "ESP32U4WDH / NiobeU4",
+      "root_license": "Apache-2.0; individual file licenses and EULA/NOTICE retained",
+      "export": "non-figure tracked worktree files",
+      "local_path": "meterlink/electric_harmony/vendor/sources-20261104/openharmony-reference/vendor_openvalley",
+      "files": [
+        {
+          "path": "CODEOWNERS",
+          "bytes": 638,
+          "sha256": "b562b04555c6763818372318f059167922c9c8b9d06e8dbd16f4e82dc7e5f1a7"
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 11558,
+          "sha256": "1eb85fc97224598dad1852b5d6483bbcf0aa8608790dcc657a5a2a761ae9c8c6"
+        },
+        {
+          "path": "OAT.xml",
+          "bytes": 3904,
+          "sha256": "3826fce980a6c08ef8b62f4fa9cc539c6380646a38ac613820aede936afe60f7"
+        },
+        {
+          "path": "README_zh.md",
+          "bytes": 2815,
+          "sha256": "861e0135501e08b4350f28c5c5c434e30c2bda842757a7722467a60552948e5e"
+        },
+        {
+          "path": "niobeu4/BUILD.gn",
+          "bytes": 643,
+          "sha256": "9cc1d44b3a63976a7a7ea4ff6ceb09492ecf015a7561cd882677f1e418a355a7"
+        },
+        {
+          "path": "niobeu4/LICENSE",
+          "bytes": 10349,
+          "sha256": "9264a6b3c134511ccfcae48ed3808320688ae6933ec4fc547476a005095fc1ef"
+        },
+        {
+          "path": "niobeu4/NOTICE",
+          "bytes": 1870,
+          "sha256": "40507eb71e5aad76add49ca5d906a67b1acd570439a3d8073f49e331fbb403b2"
+        },
+        {
+          "path": "niobeu4/config.json",
+          "bytes": 3411,
+          "sha256": "4f069c2cef29de17af211f107d22f1dd9aaa2b62ebfe871e503d0d7c5117c1bd"
+        },
+        {
+          "path": "niobeu4/demo/001_quick_start/.application_config",
+          "bytes": 679,
+          "sha256": "4a3c2df0e53c92bb597979e523a68eaa00db22f6c577deb9fb69c32944031732"
+        },
+        {
+          "path": "niobeu4/demo/001_quick_start/BUILD.gn",
+          "bytes": 793,
+          "sha256": "73e926647442de28bfa31084a61a268f23e266f8e76cf017f455633f493c7f23"
+        },
+        {
+          "path": "niobeu4/demo/001_quick_start/README_zh.md",
+          "bytes": 989,
+          "sha256": "ec8b328f72ad207e016587143d381cf2692847b6a23d23698d2b6897651b8681"
+        },
+        {
+          "path": "niobeu4/demo/001_quick_start/hello_world.c",
+          "bytes": 991,
+          "sha256": "128352a4a6761a335c096ce76e1a3995ba98e9892f405dbca161eee4ad681267"
+        },
+        {
+          "path": "niobeu4/demo/002_system_los_thread/.application_config",
+          "bytes": 686,
+          "sha256": "adf0c427a74e6253389df42166563db6d810ed0a1595b47a8339f25ef797e92a"
+        },
+        {
+          "path": "niobeu4/demo/002_system_los_thread/BUILD.gn",
+          "bytes": 869,
+          "sha256": "2a829fa0786ac91c9c9b39b87cfccc92d121c8ef23bfaab9aedce509f626d56f"
+        },
+        {
+          "path": "niobeu4/demo/002_system_los_thread/README_zh.md",
+          "bytes": 8603,
+          "sha256": "bd6ccb82edb161513be3eac093c99cbaecaaf9d4dc65d19c277dfaa961914022"
+        },
+        {
+          "path": "niobeu4/demo/002_system_los_thread/os_thread_example.c",
+          "bytes": 4182,
+          "sha256": "c21122ec00842ef0cd163c6210a75f72a6d4ff314518c1b8a9505eae1fb5ed30"
+        },
+        {
+          "path": "niobeu4/demo/003_system_los_timer/.application_config",
+          "bytes": 684,
+          "sha256": "680a7599494ab7bf685fcafac814d953a94075e5c0a0616c977ce64df52155c6"
+        },
+        {
+          "path": "niobeu4/demo/003_system_los_timer/BUILD.gn",
+          "bytes": 868,
+          "sha256": "a5abc388a08c7ee218abb789516448cbf7563be829d1d17da5ca14f58f36f987"
+        },
+        {
+          "path": "niobeu4/demo/003_system_los_timer/README_zh.md",
+          "bytes": 6442,
+          "sha256": "8f540454196f217fc65ae187354203b13e3e56451485316d37bb0bb5bc2081ac"
+        },
+        {
+          "path": "niobeu4/demo/003_system_los_timer/os_timer_example.c",
+          "bytes": 4024,
+          "sha256": "c5b0f6b45f43ba9ed683c209ac712d3b931896a33bb80be17a868f6ec3534866"
+        },
+        {
+          "path": "niobeu4/demo/004_system_los_event/.application_config",
+          "bytes": 685,
+          "sha256": "b8c53e446a9298978ef991aa628afca8df90888b372a0346709ec99491acc723"
+        },
+        {
+          "path": "niobeu4/demo/004_system_los_event/BUILD.gn",
+          "bytes": 868,
+          "sha256": "253aad2bbabc65fab4e3e8cda5537720f78ca880b40ebe657c48c0f88896a901"
+        },
+        {
+          "path": "niobeu4/demo/004_system_los_event/README_zh.md",
+          "bytes": 6098,
+          "sha256": "81be13c74b91ad21902b970cf99ad93fe33c70b0de9cb16f7d665405e640b2cc"
+        },
+        {
+          "path": "niobeu4/demo/004_system_los_event/os_event_example.c",
+          "bytes": 3283,
+          "sha256": "0f1940c9276399ece1943167644ba12452ca204a8436d759ef8c3f6e9044c3b6"
+        },
+        {
+          "path": "niobeu4/demo/005_system_los_mutex/.application_config",
+          "bytes": 685,
+          "sha256": "8b1bbf82558098f5f1f1d6e588ab7b0aae078f2a6eb6bb71b3cae8c61605d681"
+        },
+        {
+          "path": "niobeu4/demo/005_system_los_mutex/BUILD.gn",
+          "bytes": 872,
+          "sha256": "819fe817c40ec989e50b77412f90308ed2b4124274cecbffeec659d58778d4ed"
+        },
+        {
+          "path": "niobeu4/demo/005_system_los_mutex/README_zh.md",
+          "bytes": 5453,
+          "sha256": "a8e59726ec4872c397a19060a93af76aa5cbc38d58edbfbf19d9e4d27f81bf3a"
+        },
+        {
+          "path": "niobeu4/demo/005_system_los_mutex/os_mutex_example.c",
+          "bytes": 4274,
+          "sha256": "22f6966c289364186230d89f783ddc58cd10147267934896ad24ca718346e158"
+        },
+        {
+          "path": "niobeu4/demo/006_system_los_semp/.application_config",
+          "bytes": 683,
+          "sha256": "0e2e85369936f01ccf3275785ea627801dd10e60fffe682aeb06e57d642a5fe8"
+        },
+        {
+          "path": "niobeu4/demo/006_system_los_semp/BUILD.gn",
+          "bytes": 871,
+          "sha256": "3e4e02d7d7d4f100bd01482fa82d88a7ef2e11eed4e6a36c812e44c97556661d"
+        },
+        {
+          "path": "niobeu4/demo/006_system_los_semp/README_zh.md",
+          "bytes": 7825,
+          "sha256": "16b4221ef32468ff2daaa5922e598dfe2742f91a9693b489dca2eee069a52e3d"
+        },
+        {
+          "path": "niobeu4/demo/006_system_los_semp/os_semp_example.c",
+          "bytes": 3972,
+          "sha256": "070f71fec9b9aea76388e17639ba60850edddd9b1cc88c2782e916d0a0a0c382"
+        },
+        {
+          "path": "niobeu4/demo/007_system_los_message/.application_config",
+          "bytes": 687,
+          "sha256": "02de793d9bb6d75b22bc01a8fd6eb7f7fb9ea2e57681d5111405f3bc5896d7d2"
+        },
+        {
+          "path": "niobeu4/demo/007_system_los_message/BUILD.gn",
+          "bytes": 889,
+          "sha256": "39a6326460b94e60f99bf4be2488927c1c4e52cb91a3a45c54d1ad9e84931ec7"
+        },
+        {
+          "path": "niobeu4/demo/007_system_los_message/README_zh.md",
+          "bytes": 5515,
+          "sha256": "636e207c57e6aa7c32f640e6076f12cafc4e6b12f9c09f09acd69450c9034dbc"
+        },
+        {
+          "path": "niobeu4/demo/007_system_los_message/os_message_example.c",
+          "bytes": 2748,
+          "sha256": "f6efe4a0b31f5d9495b9da87183814e50b00179434b8a4204e5258899279fabb"
+        },
+        {
+          "path": "niobeu4/demo/101_hdf_adc/.application_config",
+          "bytes": 823,
+          "sha256": "87b240c0d4bef93f9e1d0aec3e759f17b502dde27833ff7f495db11aff226eed"
+        },
+        {
+          "path": "niobeu4/demo/101_hdf_adc/BUILD.gn",
+          "bytes": 1434,
+          "sha256": "1fee8e89aee13a3e4298b203999ff7b95e66616f89122c2cbc7144ac5fb675a4"
+        },
+        {
+          "path": "niobeu4/demo/101_hdf_adc/README_zh.md",
+          "bytes": 3078,
+          "sha256": "bcd6d5c83491c38146d982eb175764f5a3e288915285f2242e0d23df3f1f8ab1"
+        },
+        {
+          "path": "niobeu4/demo/101_hdf_adc/adc_example.c",
+          "bytes": 1970,
+          "sha256": "146b9db9b0ef9aea3131c17abe4e283a9d1ff25a41f6a6c239c28315034286b6"
+        },
+        {
+          "path": "niobeu4/demo/102_hdf_gpio/.application_config",
+          "bytes": 825,
+          "sha256": "bf8bf9a5fff7de8370e9cea92921eb98b41fc2c458123731598ca6b0a1b1894c"
+        },
+        {
+          "path": "niobeu4/demo/102_hdf_gpio/BUILD.gn",
+          "bytes": 1438,
+          "sha256": "4fe1b383a24758af1ecf8997cb228c6a6e4aedb65459f68829149b559d652d54"
+        },
+        {
+          "path": "niobeu4/demo/102_hdf_gpio/README_zh.md",
+          "bytes": 4142,
+          "sha256": "7ecd13752110a33e979e6a4a8f26b78789796319fe0fb11aae535ecae5af696b"
+        },
+        {
+          "path": "niobeu4/demo/102_hdf_gpio/gpio_example.c",
+          "bytes": 3131,
+          "sha256": "8f62b8c23def06f670de328c495af4c9102655c096efeb9743f774b322731d48"
+        },
+        {
+          "path": "niobeu4/demo/103_hdf_uart/.application_config",
+          "bytes": 825,
+          "sha256": "fa07e4c67e3824207a6eee039f6623e4d498661368cb0dcb55b51e45edc363ef"
+        },
+        {
+          "path": "niobeu4/demo/103_hdf_uart/BUILD.gn",
+          "bytes": 1438,
+          "sha256": "8faa8be81495724ee7c4fe32144f86b7af4a0f044f6d264fe5871b6229972539"
+        },
+        {
+          "path": "niobeu4/demo/103_hdf_uart/README_zh.md",
+          "bytes": 3561,
+          "sha256": "a7c28257eb1093fa932111927f73b5c61a66a392d421092fa880a6114bd8d576"
+        },
+        {
+          "path": "niobeu4/demo/103_hdf_uart/uart_example.c",
+          "bytes": 2887,
+          "sha256": "f4b3e428a422c2acd758ec14d93ecf2017c0f459c3ad8ca24fb697bb18e68148"
+        },
+        {
+          "path": "niobeu4/demo/104_hdf_watchdog/.application_config",
+          "bytes": 833,
+          "sha256": "b27351ec61f45a46cf7302e961f244bf389f602596f805917176ae1eff566def"
+        },
+        {
+          "path": "niobeu4/demo/104_hdf_watchdog/BUILD.gn",
+          "bytes": 1454,
+          "sha256": "5c4c6d57a87ba8c8ca66b212a8fc87b77dcf037b056b72d27c224a6be72d2afe"
+        },
+        {
+          "path": "niobeu4/demo/104_hdf_watchdog/README_zh.md",
+          "bytes": 2851,
+          "sha256": "69bb2cf45678d726b0cb2877eee9facbbc769cbd3102ef3c05425e9a3703e2a5"
+        },
+        {
+          "path": "niobeu4/demo/104_hdf_watchdog/watchdog_example.c",
+          "bytes": 3696,
+          "sha256": "f93dc93c6b094eb7caff355d697fa9760030b4164493a24809a9e9eaff978eaa"
+        },
+        {
+          "path": "niobeu4/demo/105_hdf_pwm/.application_config",
+          "bytes": 823,
+          "sha256": "4d4dd6e6fabd6757c1bcf8efefa7e04782d6e98e8b8fc456c4e6159be2d24771"
+        },
+        {
+          "path": "niobeu4/demo/105_hdf_pwm/BUILD.gn",
+          "bytes": 1434,
+          "sha256": "cdabbc09a79ee84f5076d57ee8d589f67a2ed7127514c02ef5521c5c2725cdf6"
+        },
+        {
+          "path": "niobeu4/demo/105_hdf_pwm/README_zh.md",
+          "bytes": 2138,
+          "sha256": "34c5cc57b8d1a34ba93794adaee88eb7ca3bbd4c6117b2d8be0bab2f26f623f4"
+        },
+        {
+          "path": "niobeu4/demo/105_hdf_pwm/pwm_example.c",
+          "bytes": 2446,
+          "sha256": "1d66e46c5fca61de83d4d0c691e863e63dda85527d537766c27896fae8c75c99"
+        },
+        {
+          "path": "niobeu4/demo/106_hdf_i2c/.application_config",
+          "bytes": 860,
+          "sha256": "c976402f93a16e865c54fb033ce87ea3ef39d9be2a5a47757b109e3f324b1e80"
+        },
+        {
+          "path": "niobeu4/demo/106_hdf_i2c/BUILD.gn",
+          "bytes": 919,
+          "sha256": "474d55139d2a27a3c803d6ae6ba3b3db1bda4335d3de3a231852acbf68a396d2"
+        },
+        {
+          "path": "niobeu4/demo/106_hdf_i2c/README_zh.md",
+          "bytes": 12208,
+          "sha256": "eab0db3af9214a4210058b1ccb934d79d2beb8ca853162cbcb34ce056dc1605b"
+        },
+        {
+          "path": "niobeu4/demo/106_hdf_i2c/nfc_drivers/BUILD.gn",
+          "bytes": 1262,
+          "sha256": "61ad562aebe725255b740f0ca8594be00a0bb4a611ffa22ccc824b63eadd72ce"
+        },
+        {
+          "path": "niobeu4/demo/106_hdf_i2c/nfc_drivers/include/device_init.h",
+          "bytes": 3397,
+          "sha256": "f6d646952beb7841625b7199dbf81f1df27a2e1a7f23a6cf9da0841da27ef4de"
+        },
+        {
+          "path": "niobeu4/demo/106_hdf_i2c/nfc_drivers/include/fm17622_reg.h",
+          "bytes": 24147,
+          "sha256": "464bc3920b3589d27709345bbe8d6d7820b24d7f1a0ece2af676333f83e34bbc"
+        },
+        {
+          "path": "niobeu4/demo/106_hdf_i2c/nfc_drivers/include/lpcd_api.h",
+          "bytes": 994,
+          "sha256": "7cd74a48f1dcb4a53fe02b891e9514aaebbf0dc065854a815cec67c0bc1b14b7"
+        },
+        {
+          "path": "niobeu4/demo/106_hdf_i2c/nfc_drivers/include/mifare.h",
+          "bytes": 2508,
+          "sha256": "2c0016c0e08eddac5bdb122946b47a0dc12f5069818db261e6e0736ff7f934a1"
+        },
+        {
+          "path": "niobeu4/demo/106_hdf_i2c/nfc_drivers/include/ntag.h",
+          "bytes": 992,
+          "sha256": "5c0cd55266e002f94c87b85098ec8dac89153f10d7183c9a780669bef7955c3e"
+        },
+        {
+          "path": "niobeu4/demo/106_hdf_i2c/nfc_drivers/include/reader_api.h",
+          "bytes": 4418,
+          "sha256": "6f11b3176b62726aab07e98ab2f27cdf5131c19377630868032b4e3e0b148d4d"
+        },
+        {
+          "path": "niobeu4/demo/106_hdf_i2c/nfc_drivers/interfaces/nfc_api.h",
+          "bytes": 2685,
+          "sha256": "634c7b61a4cd220a92efeea8864af417e30e0ec07dcbe5da5ad1c6b08e1f3e15"
+        },
+        {
+          "path": "niobeu4/demo/106_hdf_i2c/nfc_drivers/src/device_init.c",
+          "bytes": 10473,
+          "sha256": "be78f1561d90b47b52105fe46f9cf5c199bbc0312a89a62ff161d74fb9b2bf68"
+        },
+        {
+          "path": "niobeu4/demo/106_hdf_i2c/nfc_drivers/src/lpcd_api.c",
+          "bytes": 6208,
+          "sha256": "bba37d9cd9c9f7ca38616307018123d2ac130f37aae28d6dd9a845f5cef0882a"
+        },
+        {
+          "path": "niobeu4/demo/106_hdf_i2c/nfc_drivers/src/mifare.c",
+          "bytes": 11258,
+          "sha256": "be722add62a0731e8a605d8cb9b7320b9eb950550d06455a302b64285aa9e3cc"
+        },
+        {
+          "path": "niobeu4/demo/106_hdf_i2c/nfc_drivers/src/ntag.c",
+          "bytes": 2996,
+          "sha256": "e3a3b4eb15c7523a4f78a1a086c230b6046fa2db0a26164c724d88bc9d2bf588"
+        },
+        {
+          "path": "niobeu4/demo/106_hdf_i2c/nfc_drivers/src/reader_api.c",
+          "bytes": 13569,
+          "sha256": "c9c8195d2aa12858f36f9ee59f9cd752a06728c6d487f30b0dcbf8277052fb73"
+        },
+        {
+          "path": "niobeu4/demo/106_hdf_i2c/nfc_example.c",
+          "bytes": 10253,
+          "sha256": "9911b0d08dda0cb10b4b4b805342fab3a283a3894ba361ed857cee3278d179dc"
+        },
+        {
+          "path": "niobeu4/demo/107_hdf_spi/.application_config",
+          "bytes": 860,
+          "sha256": "0cc4765c9b8244794414199b787e69f525108e973224226fe75b8f10c222f7b7"
+        },
+        {
+          "path": "niobeu4/demo/107_hdf_spi/BUILD.gn",
+          "bytes": 1455,
+          "sha256": "c81c95653f3132a7ee5544e8f6f9c0623ab4dd8a1f8a54b9f797eac487c6449e"
+        },
+        {
+          "path": "niobeu4/demo/107_hdf_spi/README_zh.md",
+          "bytes": 2655,
+          "sha256": "8977313da9281330dbea93d361f29f327e9f6bdb0efd408e159d83200e618a8b"
+        },
+        {
+          "path": "niobeu4/demo/107_hdf_spi/spi_example.c",
+          "bytes": 23798,
+          "sha256": "08d74730dc72a66eae8550c21485e859be2438e8286d2186c039cb4019e5ce97"
+        },
+        {
+          "path": "niobeu4/demo/107_hdf_spi/st7735.h",
+          "bytes": 1037,
+          "sha256": "3a21840fa444b972043b050b43cba0347256dec6cf05678fa6651299cefb6a42"
+        },
+        {
+          "path": "niobeu4/demo/107_hdf_spi/st7735s.c",
+          "bytes": 4279,
+          "sha256": "cbc0becbe21b97566f49e82dda530b437e6eb07c563a8c6f9dabdd3c4d4aa00b"
+        },
+        {
+          "path": "niobeu4/demo/201_bluetooth/.application_config",
+          "bytes": 678,
+          "sha256": "9dd35749e563e6ebcf7b17ea19e503c39b16e241bc4f60efedf6b222a4c4e98c"
+        },
+        {
+          "path": "niobeu4/demo/201_bluetooth/BUILD.gn",
+          "bytes": 1050,
+          "sha256": "562bc8c7286bbe34994ee0b8e128ea148e7f904564753de86f4b2ad9e595b732"
+        },
+        {
+          "path": "niobeu4/demo/201_bluetooth/README_zh.md",
+          "bytes": 8355,
+          "sha256": "fe4b2964485a16fe66e307552dd266fcb6cf2cbdd39416b7108316df99bbbf45"
+        },
+        {
+          "path": "niobeu4/demo/201_bluetooth/bluetooth_example.c",
+          "bytes": 18795,
+          "sha256": "e56f5127fed65471fe733c37ee238aa65a6bae1a1d8879a6151f023c8cd876c6"
+        },
+        {
+          "path": "niobeu4/demo/201_bluetooth/bluetooth_example.h",
+          "bytes": 1419,
+          "sha256": "0b65315fac72391d3b44cbbab62ddaaf8be5feefd870bfded21c1dc1303d1dd4"
+        },
+        {
+          "path": "niobeu4/demo/202_wifi/.application_config",
+          "bytes": 695,
+          "sha256": "28398d3e8ae546f140fa3747484584971ab3a4a4876564b8cd30bd028df49b04"
+        },
+        {
+          "path": "niobeu4/demo/202_wifi/BUILD.gn",
+          "bytes": 991,
+          "sha256": "082a8e167678420d9e20f44875d5c96cae3c11cf1bc0da5829b787ec803601bb"
+        },
+        {
+          "path": "niobeu4/demo/202_wifi/README_zh.md",
+          "bytes": 6608,
+          "sha256": "4051719ba9b60f53a6e6c5fd42909dd38db31af3adaa629efd24474a442b2da6"
+        },
+        {
+          "path": "niobeu4/demo/202_wifi/wifi_connect.c",
+          "bytes": 5696,
+          "sha256": "18aaf2e437e0595e4f5ecb6561fad80c43afa3c6c3791658b9c86082788f5352"
+        },
+        {
+          "path": "niobeu4/demo/202_wifi/wifi_example.c",
+          "bytes": 2795,
+          "sha256": "021e2f202d4ec959e3b90f2ea7d7cb6ccbd04f3764d665a6c7635b4792109c9f"
+        },
+        {
+          "path": "niobeu4/demo/601_bluetooth_heart_rate/.application_config",
+          "bytes": 689,
+          "sha256": "8eaadfbe7923cd2ba48c008be391744c2417ec5bd0b4216daefe26cb8316d37e"
+        },
+        {
+          "path": "niobeu4/demo/601_bluetooth_heart_rate/BUILD.gn",
+          "bytes": 1006,
+          "sha256": "bd3eae6880da10e1e69c45e52c6508c82e482966e1026bc9661827fd58a39e67"
+        },
+        {
+          "path": "niobeu4/demo/601_bluetooth_heart_rate/README_zh.md",
+          "bytes": 4918,
+          "sha256": "36d019adde67e533ca4e28b958cde53b88d80ba4d9c5709626e7ac13dcb1aff0"
+        },
+        {
+          "path": "niobeu4/demo/601_bluetooth_heart_rate/bluetooth_heart_rate_example.c",
+          "bytes": 19093,
+          "sha256": "9f8bdcd2291a70f3d3308ae76568e469240b0d96290f6dfba703f20996703a1d"
+        },
+        {
+          "path": "niobeu4/demo/601_bluetooth_heart_rate/bluetooth_heart_rate_example.h",
+          "bytes": 1758,
+          "sha256": "27d21e69b6b335cabf3f3a2c132f99ae97a0fb91026cea28973d97f6d4bb68d3"
+        },
+        {
+          "path": "niobeu4/demo/602_bluetooth_battery/.application_config",
+          "bytes": 685,
+          "sha256": "1d1eeaf08b6632e59f902ce0c95909fa9d817076c6ba43cea29efbd94236e63b"
+        },
+        {
+          "path": "niobeu4/demo/602_bluetooth_battery/BUILD.gn",
+          "bytes": 1050,
+          "sha256": "068f9a0fe8dcac74ee01b99646262f17dd46f146a7fc7369ebd4c49f50c393d9"
+        },
+        {
+          "path": "niobeu4/demo/602_bluetooth_battery/README_zh.md",
+          "bytes": 2242,
+          "sha256": "607fc56e89a1966866a5ba2a4a41abce5aed48a377817935b0180f3f2bc4f1db"
+        },
+        {
+          "path": "niobeu4/demo/602_bluetooth_battery/bluetooth_battery_example.c",
+          "bytes": 12312,
+          "sha256": "dd80d252d4e3321fd8724b051e01a2632d7945d9f48d88221310522b79ef6f3d"
+        },
+        {
+          "path": "niobeu4/demo/602_bluetooth_battery/bluetooth_battery_example.h",
+          "bytes": 1489,
+          "sha256": "a91d58b373960874f6bb58d760f82c8e6591efe5c50d6f420bcf45bd4844aea6"
+        },
+        {
+          "path": "niobeu4/demo/701_multi_device_location/.application_config",
+          "bytes": 955,
+          "sha256": "cb5d843da199bbc8a807d21df4384160c6ab386f09351b76cf5ca667eed13b38"
+        },
+        {
+          "path": "niobeu4/demo/701_multi_device_location/BUILD.gn",
+          "bytes": 1799,
+          "sha256": "6a7015da0e6f1b94cc3784b92d257685dde2287918ea960884b4a32bbf4454f0"
+        },
+        {
+          "path": "niobeu4/demo/701_multi_device_location/framework/device_control/ble/multi_device_location_ble_control.c",
+          "bytes": 19106,
+          "sha256": "8b7c06e13bc55fb47d551a778382b3ec64998c189ff4e060b0e78c81825303cf"
+        },
+        {
+          "path": "niobeu4/demo/701_multi_device_location/framework/device_control/ble/multi_device_location_ble_control.h",
+          "bytes": 1047,
+          "sha256": "da6b6a88049ba1b661a76a78dd187f2ee01afa89bec977e0b723ed325c2f2d49"
+        },
+        {
+          "path": "niobeu4/demo/701_multi_device_location/framework/multi_device_location_impl.c",
+          "bytes": 5642,
+          "sha256": "b0c335a8a2ebd7a66eba557d0f4b55e3a190a1b309cfceac90a7730ddb5dcecb"
+        },
+        {
+          "path": "niobeu4/demo/701_multi_device_location/framework/network/package_request_data.c",
+          "bytes": 5957,
+          "sha256": "0f7434e464090e60beeb9cd175b2317ac65612d3c26ccf0c01909ca782e12cf7"
+        },
+        {
+          "path": "niobeu4/demo/701_multi_device_location/framework/network/package_request_data.h",
+          "bytes": 1823,
+          "sha256": "a44eaec9c768a60ec49853334b0c17227f293c9ef52dad69a83cdd7441b61088"
+        },
+        {
+          "path": "niobeu4/demo/701_multi_device_location/framework/test.c",
+          "bytes": 1549,
+          "sha256": "25dc4b5db08d815f514bbc3c3ee06afdaba1f380e0a83111973598043bc9fcb2"
+        },
+        {
+          "path": "niobeu4/demo/701_multi_device_location/framework/utils/multi_device_location_base_data.h",
+          "bytes": 964,
+          "sha256": "dd2b6711fadb1bcbdec3c946cd711a97f9e741382cc2da337728175a0b123d34"
+        },
+        {
+          "path": "niobeu4/demo/701_multi_device_location/framework/utils/multi_device_location_error.h",
+          "bytes": 870,
+          "sha256": "abbb2c940672f70c8900ff0406681d8ad87abc6bc6e46ef63540113f54a01382"
+        },
+        {
+          "path": "niobeu4/demo/701_multi_device_location/interface/multi_device_location_api.h",
+          "bytes": 847,
+          "sha256": "30594a9b7d71f53bba5ae3f7f0e7b90fe1e7566f32ff821b018fa7e26c70d3e7"
+        },
+        {
+          "path": "niobeu4/demo/702_bluetooth_remote_control/.application_config",
+          "bytes": 993,
+          "sha256": "7550a39543e35c67fa811f0deb7d0982244b5cd626a0a3fe479fa64998c03ce0"
+        },
+        {
+          "path": "niobeu4/demo/702_bluetooth_remote_control/BUILD.gn",
+          "bytes": 1692,
+          "sha256": "77064a1eeb211f527dedd94d572f126dbe0ac45c28292086594d547c3beb6e19"
+        },
+        {
+          "path": "niobeu4/demo/702_bluetooth_remote_control/bluetooth_control.c",
+          "bytes": 19673,
+          "sha256": "bd0b9dd23bbde9f50458092656017e64a84d1196739de89cd38a3bcb38d4cfcf"
+        },
+        {
+          "path": "niobeu4/demo/BUILD.gn",
+          "bytes": 1047,
+          "sha256": "31cd494f402a60439f81e5c1b72c69b97e7be431081626f72332b4fe0d0fbd65"
+        },
+        {
+          "path": "niobeu4/demo/Kconfig.liteos_m.applications",
+          "bytes": 2241,
+          "sha256": "54f7b1538677de793f13a5c3c165a3f16d1a943a462a010d4c54de9193c2fb62"
+        },
+        {
+          "path": "niobeu4/hals/utils/sys_param/BUILD.gn",
+          "bytes": 1025,
+          "sha256": "3e1d22f4a6c1e8078a06568c4de1c1cf8b6e711248582b89ae0ca8c702b52f8e"
+        },
+        {
+          "path": "niobeu4/hals/utils/sys_param/hal_sys_param.c",
+          "bytes": 3439,
+          "sha256": "d2c81c181781143870bf2d0171f813c327881351e925e39ee8fce7835d3afbf5"
+        },
+        {
+          "path": "niobeu4/hals/utils/token/BUILD.gn",
+          "bytes": 809,
+          "sha256": "160da17213013af14557b8b441861161d60e008d4283c60e90bd156b2846d6fb"
+        },
+        {
+          "path": "niobeu4/hals/utils/token/hal_token.c",
+          "bytes": 3077,
+          "sha256": "a0289cd35d84ac4c92d3137f7437555ec3080855d8688a28b25039976be511c8"
+        },
+        {
+          "path": "niobeu4/hdf_config/BUILD.gn",
+          "bytes": 806,
+          "sha256": "cd4fc006c5c29f6543939ccb86e7600cd8592cd62c35752192fca67c3b2bd298"
+        },
+        {
+          "path": "niobeu4/hdf_config/hdf.hcs",
+          "bytes": 83,
+          "sha256": "bc1742c50c0b1985150397efb08acb161cf3bfc7e8bcc0f455f77048f1334c8e"
+        },
+        {
+          "path": "niobeu4/kernel_configs/debug.config",
+          "bytes": 431,
+          "sha256": "ed549e4db39159cf3b2241b8b9dbb8673cc87c06abd4015a94d98089c4e97585"
+        },
+        {
+          "path": "niobeu4/ohos.build",
+          "bytes": 198,
+          "sha256": "a61d1a33c40fd3f05e61bfe26ef1d10e999c4c48bb807b3421b12be087507d20"
+        }
+      ]
+    },
+    {
+      "name": "device_soc_esp",
+      "origin": "https://github.com/openharmony/device_soc_esp.git",
+      "revision": "909541150cd4f03f564c244b565a9dba813c3fab",
+      "default_branch": "master",
+      "kind": "upstream_openharmony_reference_not_powerharmony_sdk",
+      "target": "ESP32U4WDH / NiobeU4",
+      "root_license": "Apache-2.0; individual file licenses and EULA/NOTICE retained",
+      "export": "selected build/config/OSAL/linker reference files; not complete SoC SDK",
+      "local_path": "meterlink/electric_harmony/vendor/sources-20261104/openharmony-reference/device_soc_esp",
+      "files": [
+        {
+          "path": "BUILD.gn",
+          "bytes": 839,
+          "sha256": "fd29f1d086fc3c67ecd1926ea9822987f04d1d672eed1686a486c22f3de1ab69"
+        },
+        {
+          "path": "EULA",
+          "bytes": 8533,
+          "sha256": "bdbdb67014c30cc9e1c7cf11aec32ce77f0d52f99deaa8254eab47b0c2d161ad"
+        },
+        {
+          "path": "Kconfig.liteos_m.defconfig",
+          "bytes": 636,
+          "sha256": "97730c2904d6847344d4979b2ab1190118ff34d1edde3649878a6341d835c550"
+        },
+        {
+          "path": "Kconfig.liteos_m.series",
+          "bytes": 626,
+          "sha256": "2b7f1c4d94469918b1c2b931ea2ed4ac0c251cc81a0b3988f6b850e332a40cf8"
+        },
+        {
+          "path": "Kconfig.liteos_m.soc",
+          "bytes": 835,
+          "sha256": "0e595d01867d9a6a2f54dc3a41b152ae334e6cf9dd47591971efdc25f7758105"
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 10173,
+          "sha256": "0cec06e0e55fbc3dc5cee4fca9b607f66cb8f4e4dbcf3b3c013594dd156732e9"
+        },
+        {
+          "path": "README_zh.md",
+          "bytes": 917,
+          "sha256": "de0c412f57381e95ba148d00ce5c50431fe213ea02086384b80c7e2be86c694c"
+        },
+        {
+          "path": "esp32/BUILD.gn",
+          "bytes": 891,
+          "sha256": "16ae302088167fb8a786d1c343849fbf42c746c6c1eb42042c43045275048770"
+        },
+        {
+          "path": "esp32/Kconfig.liteos_m.defconfig.esp32_u4wdh",
+          "bytes": 696,
+          "sha256": "b4f69576a7357da782846ba62bbb94d1f41926ce716214d1e2c1fdf293339686"
+        },
+        {
+          "path": "esp32/Kconfig.liteos_m.defconfig.series",
+          "bytes": 755,
+          "sha256": "dda94fb7635a70313870296b0047fe25b3199de15978b9f376e3861cc3155429"
+        },
+        {
+          "path": "esp32/Kconfig.liteos_m.series",
+          "bytes": 799,
+          "sha256": "7feffccb48a4e73128cd70846855826ac01e5c0a6b8e65629ee7b0b0775618fe"
+        },
+        {
+          "path": "esp32/Kconfig.liteos_m.soc",
+          "bytes": 671,
+          "sha256": "86d9768b9a1d4111b480f2ecd1f2ee3d1b7f6fc119396945104b057057782adf"
+        },
+        {
+          "path": "esp32/NOTICE",
+          "bytes": 1832,
+          "sha256": "936d1131933ba8c971bc8b5f017dd614509d404a137de2315a82a9a87cf76b30"
+        },
+        {
+          "path": "esp32/README_zh.md",
+          "bytes": 3512,
+          "sha256": "de566274b14fa66470277700ba208904c8e1f509e98f9900fa70c3304ca04950"
+        },
+        {
+          "path": "esp32/components/BUILD.gn",
+          "bytes": 106361,
+          "sha256": "b8e38d9091568e7430a7d67fa49627ff7d5524389227284e1887bf266f4ebd0b"
+        },
+        {
+          "path": "esp32/components/libs/bootloader.ld",
+          "bytes": 5769,
+          "sha256": "ff51c6d9dbf780af1f82ace9fd92f8aa9036f0fe2221c51565465ffb8621f862"
+        },
+        {
+          "path": "esp32/components/libs/bootloader.rom.ld",
+          "bytes": 400,
+          "sha256": "50ce42367fc2d26075b9d1b0b308d03ea814a735bda45ef137557ae80c836236"
+        },
+        {
+          "path": "esp32/components/libs/esp32.peripherals.ld",
+          "bytes": 1155,
+          "sha256": "983fdfa77cfcbbc3dc013d277db734188c00988cc76f23de459349af401a09a2"
+        },
+        {
+          "path": "esp32/components/libs/esp32.project.ld",
+          "bytes": 30139,
+          "sha256": "aee749abe77d5ef52812b27d23ef49d2d45906638ab6c2819c41bc2708d6ec9e"
+        },
+        {
+          "path": "esp32/components/libs/esp32.rom.api.ld",
+          "bytes": 1730,
+          "sha256": "10d276602e6fc2a46b5545f95a1851aba46c3bf641dc813ee65d382c51c73222"
+        },
+        {
+          "path": "esp32/components/libs/esp32.rom.ld",
+          "bytes": 74470,
+          "sha256": "c77b50bb87d6831e33dc2053152e014ecedfcf5c73dedd2ec939a22933d9340e"
+        },
+        {
+          "path": "esp32/components/libs/esp32.rom.libgcc.ld",
+          "bytes": 2420,
+          "sha256": "fde777f43fddcc8594b56745b79af404c2fb10fc9256c10a093fb4d51a361eb2"
+        },
+        {
+          "path": "esp32/components/libs/esp32.rom.newlib-data.ld",
+          "bytes": 909,
+          "sha256": "48fe1ea1c4d258d10f0c47573cb82c6ebd429d86ad324b866eb9de2afa76eb6b"
+        },
+        {
+          "path": "esp32/components/libs/esp32.rom.newlib-funcs.ld",
+          "bytes": 3455,
+          "sha256": "30a1c353425e3710ee36209436b05997dbc165462b3d934d5ed23677c4ee75eb"
+        },
+        {
+          "path": "esp32/components/libs/esp32.rom.newlib-time.ld",
+          "bytes": 898,
+          "sha256": "227809c6f8371c4d1bce2e592b6b4510bfcc5cb48239d4b8588b1e74338c13ca"
+        },
+        {
+          "path": "esp32/components/libs/esp32.rom.syscalls.ld",
+          "bytes": 2159,
+          "sha256": "42aa0e2c376e956cbb6f3b327c77ebb1019f77cd74850fafa69dddc54fdd7d12"
+        },
+        {
+          "path": "esp32/components/libs/esp32.rom.tw.ld",
+          "bytes": 78145,
+          "sha256": "92ec1f960a575e59bd36f9808520514032ba49bf6eaee278342216bf8d87a87a"
+        },
+        {
+          "path": "esp32/components/libs/esp32_out.ld",
+          "bytes": 3701,
+          "sha256": "d82b92a6665e315a924d45932cc40c4fea929e597117dd440b9280ea34914437"
+        },
+        {
+          "path": "esp32/components/osal/event_groups.c",
+          "bytes": 1557,
+          "sha256": "682e68d0b2411b225ebf9ad738fad13648559a58958f6e553cf0feee3d9313e3"
+        },
+        {
+          "path": "esp32/components/osal/include/esp_osal/atomic.h",
+          "bytes": 11391,
+          "sha256": "02f61657cc943fc958b9327176d25596a7c246a48a7097a8ecd212012d61a7f5"
+        },
+        {
+          "path": "esp32/components/osal/include/esp_osal/deprecated_definitions.h",
+          "bytes": 7294,
+          "sha256": "f82a363a62db8d5d932b6fcbf1bf9b67c1c94370c86a14f110e091919cd5ce64"
+        },
+        {
+          "path": "esp32/components/osal/include/esp_osal/esp_osal.h",
+          "bytes": 43500,
+          "sha256": "6c5d7ff42d15e87f225cfea66b18b0bb07b5e33fafbe2430cbf8299871381970"
+        },
+        {
+          "path": "esp32/components/osal/include/esp_osal/event_groups.h",
+          "bytes": 28413,
+          "sha256": "a00632a84e41e45882acdf0b4919e7bf4a23175d909534feefe727a6f52425e9"
+        },
+        {
+          "path": "esp32/components/osal/include/esp_osal/list.h",
+          "bytes": 18158,
+          "sha256": "a1a88cab57fbed3cdf531132dc88e3afab4a98cdf351941bcda155479f77fcfa"
+        },
+        {
+          "path": "esp32/components/osal/include/esp_osal/message_buffer.h",
+          "bytes": 34471,
+          "sha256": "fa2974172b1ecfa1536ba466f54ec283b6bbe8423c40160f1ea72b559e69722d"
+        },
+        {
+          "path": "esp32/components/osal/include/esp_osal/mpu_wrappers.h",
+          "bytes": 9094,
+          "sha256": "aba172420bf10a2681d4e8b37c5abba5c8409445526a5d902d27db5c5ff5801a"
+        },
+        {
+          "path": "esp32/components/osal/include/esp_osal/portable.h",
+          "bytes": 7988,
+          "sha256": "6c60c1dedd69996ea634592f52a2a3b371742c3864b8062b0f6ba248331cf210"
+        },
+        {
+          "path": "esp32/components/osal/include/esp_osal/projdefs.h",
+          "bytes": 5746,
+          "sha256": "59e9ff0cec1a62fc7ef336bfca55835c0b93232f371706947f9854ab29700cb8"
+        },
+        {
+          "path": "esp32/components/osal/include/esp_osal/queue.h",
+          "bytes": 57438,
+          "sha256": "d9e5c1ce983837682719542bba54f3747def0a1a5528feaf044e158700f5f3a4"
+        },
+        {
+          "path": "esp32/components/osal/include/esp_osal/semphr.h",
+          "bytes": 47043,
+          "sha256": "e49d721ef49b02a978983e09748795d3fc35209ecd68a2dea05a75173404a884"
+        },
+        {
+          "path": "esp32/components/osal/include/esp_osal/stack_macros.h",
+          "bytes": 7157,
+          "sha256": "8712ddcac2a732c3324f92a6a33c1714393b317f0ead1127f17f66600de95289"
+        },
+        {
+          "path": "esp32/components/osal/include/esp_osal/stdint.readme",
+          "bytes": 823,
+          "sha256": "337d3b5bde204f72bae8d27acbdd314fbfd3ab996c04b7297cbdc1e11d603f0a"
+        },
+        {
+          "path": "esp32/components/osal/include/esp_osal/stream_buffer.h",
+          "bytes": 35161,
+          "sha256": "052fde451383b2921fb211d7b146b87f8f07dd2490e6018061122b32de1df1aa"
+        },
+        {
+          "path": "esp32/components/osal/include/esp_osal/task.h",
+          "bytes": 108123,
+          "sha256": "781708102412342bcafc61db8ad1b0a66f2df7deb23ad25dea26590f8c47245c"
+        },
+        {
+          "path": "esp32/components/osal/include/esp_osal/timers.h",
+          "bytes": 57739,
+          "sha256": "d9d875c1d2a52de7f1d8c7ec54e52780abd4ae1ff611afcc707ea5439e076411"
+        },
+        {
+          "path": "esp32/components/osal/list.c",
+          "bytes": 8275,
+          "sha256": "e7dba09aa2009a6e2618fed01471fc77e6fdd5996493038fbe655a27c9c2c29b"
+        },
+        {
+          "path": "esp32/components/osal/liteos_m.c",
+          "bytes": 3498,
+          "sha256": "221a8f87a4af29730a2bb52f5b4a25a7686940ea6f3cbf6f4e9abed1cddd98d9"
+        },
+        {
+          "path": "esp32/components/osal/port/port_common.c",
+          "bytes": 4160,
+          "sha256": "57d614d0e7b61a0e1ddc96d5ee697de39b9c2b685af37cf6953a7810dd262188"
+        },
+        {
+          "path": "esp32/components/osal/port/xtensa/include/esp_osal/osal_config.h",
+          "bytes": 10344,
+          "sha256": "9b34359fe862d05debeede78e32143f10b6c4bd2bde80fd79626354fa28f063c"
+        },
+        {
+          "path": "esp32/components/osal/port/xtensa/include/esp_osal/portbenchmark.h",
+          "bytes": 1994,
+          "sha256": "47f31790b4a8b9900e808f22965713f350c91599134f6622f1732651eb469b0e"
+        },
+        {
+          "path": "esp32/components/osal/port/xtensa/include/esp_osal/portmacro.h",
+          "bytes": 18871,
+          "sha256": "dccd599886b64aa82962ae3d8c0c6c210a6d3e0278046457aed6c7dfcb785528"
+        },
+        {
+          "path": "esp32/components/osal/port/xtensa/include/esp_osal/portmacro_priv.h",
+          "bytes": 4102,
+          "sha256": "923553b9089b3ef5827b48fe5771be53a9bbc2ee472832d85a1f3cf5f083b589"
+        },
+        {
+          "path": "esp32/components/osal/port/xtensa/include/esp_osal/xtensa_api.h",
+          "bytes": 117,
+          "sha256": "8bc2c72dd10fc216cc19e3c2ab3e0f055ba18e836b5c04edae033217751dc6b8"
+        },
+        {
+          "path": "esp32/components/osal/port/xtensa/include/esp_osal/xtensa_config.h",
+          "bytes": 6493,
+          "sha256": "0a1cd3e104d8a37848bca4a22c15d24304f6a574d6c944787872d8286790ed63"
+        },
+        {
+          "path": "esp32/components/osal/port/xtensa/include/esp_osal/xtensa_context.h",
+          "bytes": 125,
+          "sha256": "f17aa6faac936401ea81cf3eb73fdfcc259fd9fbce2b5c6ddee8941b0bc83580"
+        },
+        {
+          "path": "esp32/components/osal/port/xtensa/include/esp_osal/xtensa_rtos.h",
+          "bytes": 9217,
+          "sha256": "d90a2c6bfb75b9a355781d0abe47cad9bb6dd615039b1bedf6b3b32ca38b6de9"
+        },
+        {
+          "path": "esp32/components/osal/port/xtensa/include/esp_osal/xtensa_timer.h",
+          "bytes": 6287,
+          "sha256": "d54d4468957d7987e82c025f518ccc213eedddca1485c7dcb5edcc967858baab"
+        },
+        {
+          "path": "esp32/components/osal/port/xtensa/port.c",
+          "bytes": 16176,
+          "sha256": "ffd16c21370780cf154372b72fb65cd9369d9895163d08009c8647a056881b3c"
+        },
+        {
+          "path": "esp32/components/osal/port/xtensa/portasm.S",
+          "bytes": 23207,
+          "sha256": "c45877fb889b99edccd2a683aecb1b0057189e5d3147141b4b95aad7fb6bff04"
+        },
+        {
+          "path": "esp32/components/osal/port/xtensa/xt_asm_utils.h",
+          "bytes": 2743,
+          "sha256": "2fa871b817eb70331eaee818ad49307dd78bd064a3c7393372a7070472e8a87b"
+        },
+        {
+          "path": "esp32/components/osal/port/xtensa/xtensa_context.S",
+          "bytes": 24533,
+          "sha256": "da1dbe7374f692f3cf7881df6782a8e41c6c0df25b5e559a574723dd13985101"
+        },
+        {
+          "path": "esp32/components/osal/port/xtensa/xtensa_init.c",
+          "bytes": 2128,
+          "sha256": "c3faac60add306a43c2c3bea27c65c39db5b7cac0c9c26a77356d84a2e447748"
+        },
+        {
+          "path": "esp32/components/osal/port/xtensa/xtensa_vector_defaults.S",
+          "bytes": 4271,
+          "sha256": "f72768b7970e604fd442ac3162514c0550d795749f9f551d2d9bdfefe6785c39"
+        },
+        {
+          "path": "esp32/components/osal/port/xtensa/xtensa_vectors.S",
+          "bytes": 76698,
+          "sha256": "3fd9de17ae608f71b7fd8c51b7b3f27c57e69534cf111f25530262ecf334e42b"
+        },
+        {
+          "path": "esp32/components/osal/queue.c",
+          "bytes": 61364,
+          "sha256": "d0a96ddcdd2fbad5151f14da8593e7a549b4c1d847fadbcec4baa525b46142d7"
+        },
+        {
+          "path": "esp32/components/osal/tasks.c",
+          "bytes": 8873,
+          "sha256": "2adb1c6bb271007f80b39df17afcc9999737248a60a61021368babb02cde3920"
+        },
+        {
+          "path": "esp32/components/sdkconfig.gni",
+          "bytes": 29677,
+          "sha256": "5a2891b9e85935f6705a78993ef62dde123143ab9a294dc68129537dbbc727e1"
+        },
+        {
+          "path": "esp32/components/sdkconfig.h",
+          "bytes": 20185,
+          "sha256": "a2d71fe3e70a317e7e3526e1acb5cdb57fda23df2779b031c39db2014a5f343a"
+        }
+      ]
+    },
+    {
+      "name": "iothardware_peripheral",
+      "origin": "https://github.com/openharmony/iothardware_peripheral.git",
+      "revision": "8377f3d107e1d247b48be5e494253a6a5d0ed26d",
+      "ref": "refs/tags/OpenHarmony-v3.2-Release",
+      "kind": "upstream_openharmony_interface_headers_not_powerharmony_sdk",
+      "target": "platform-independent IoT peripheral HAL contracts",
+      "root_license": "Apache-2.0; file notices retained",
+      "export": "complete non-figure tagged source worktree, no modifications",
+      "local_path": "meterlink/electric_harmony/vendor/sources-20261104/openharmony-reference/iothardware_peripheral",
+      "files": [
+        {
+          "path": "BUILD.gn",
+          "bytes": 998,
+          "sha256": "e075bf32b46cde7e371a731f744961fc7022a08fb7cc275a9910d78b6e36fb89"
+        },
+        {
+          "path": "LICENSE",
+          "bytes": 10349,
+          "sha256": "9264a6b3c134511ccfcae48ed3808320688ae6933ec4fc547476a005095fc1ef"
+        },
+        {
+          "path": "README.md",
+          "bytes": 967,
+          "sha256": "42b6b818d0d500243b9af80db7e43c90a1833f6be5b5c93e0e1da24f77d27868"
+        },
+        {
+          "path": "README_zh.md",
+          "bytes": 755,
+          "sha256": "12b9b30c5aa63bc3bca567c0dc77d1a2db85857aa7bdd676cb6782812c89ffb1"
+        },
+        {
+          "path": "bundle.json",
+          "bytes": 825,
+          "sha256": "a8436e3a6f5b780de5519b457cd8847fe00dc2e9871cf0e2bf7c38f842383f8b"
+        },
+        {
+          "path": "interfaces/inner_api/iot_errno.h",
+          "bytes": 1294,
+          "sha256": "cba47f9fd626b0de6ab5ed259185e69626c7717db93adeba92b494cc3db17f94"
+        },
+        {
+          "path": "interfaces/inner_api/iot_flash.h",
+          "bytes": 3797,
+          "sha256": "886b807e21adbf3a3ea90af0972f8c27d3e085e3cfc43e64f73b6c69a0a2ea87"
+        },
+        {
+          "path": "interfaces/inner_api/iot_gpio.h",
+          "bytes": 7636,
+          "sha256": "45630916e01ff65b7cae9a5479dc7cfd9d1cf863f68b543c275bfc0faedc235a"
+        },
+        {
+          "path": "interfaces/inner_api/iot_i2c.h",
+          "bytes": 3770,
+          "sha256": "3a2aa440e1a1df0b8c9d30b9f3ceac0671e0955cfccfc7b7e204b2639c1bd67e"
+        },
+        {
+          "path": "interfaces/inner_api/iot_pwm.h",
+          "bytes": 2947,
+          "sha256": "34fe0798e7a84190c08d9f66c996443d96199123685007ff3dd35bd3d3f17555"
+        },
+        {
+          "path": "interfaces/inner_api/iot_uart.h",
+          "bytes": 5803,
+          "sha256": "64e1cd1d3ed6534a5c589e600a6ddff50d755419836d9a8df4fd317b55b4e075"
+        },
+        {
+          "path": "interfaces/inner_api/iot_watchdog.h",
+          "bytes": 1453,
+          "sha256": "956ac230f51ca227e7578cbbe75a0c9406ca8b6f802659675c4e8e567e28b3ee"
+        },
+        {
+          "path": "interfaces/inner_api/lowpower.h",
+          "bytes": 2001,
+          "sha256": "c92f506d3ebe743c745955c738531d9d5cb6285b9061ac51ac354f1a7b90c20c"
+        },
+        {
+          "path": "interfaces/inner_api/reset.h",
+          "bytes": 1228,
+          "sha256": "17099780b5d3ab96a768514516b648146f9ef431c6cac8ebc4e1c7a280af3dfd"
+        }
+      ]
+    }
+  ],
+  "official_documents": [
+    {
+      "path": "meterlink/electric_harmony/vendor/sources-20261104/official-index.html",
+      "url": "https://nwsyy.csg.cn/product/dhwl/index.html",
+      "http_status": 200,
+      "bytes": 46229,
+      "sha256": "91319ed2e558016eb74739e709a4251c7ecb6bcc6c60a802bd4ff8c805361517",
+      "redistribution_license": "Not stated; local provenance record, not a software license grant"
+    },
+    {
+      "path": "meterlink/electric_harmony/vendor/sources-20261104/adaptation-guide-202504.pdf",
+      "url": "https://nwsyy.csg.cn/product/dhwl/202503/P020250428344382771863.pdf",
+      "http_status": 200,
+      "bytes": 4498462,
+      "sha256": "71be2ffe840f1b2b57ff98dcb4f24f8fbb9557cd24495145972ad6c7a949822b",
+      "redistribution_license": "Not stated; local provenance record, not a software license grant"
+    },
+    {
+      "path": "meterlink/electric_harmony/vendor/sources-20261104/adapted-devices-202510.pdf",
+      "url": "https://nwsyy.csg.cn/product/dhwl/202503/P020251024541809824695.pdf",
+      "http_status": 200,
+      "bytes": 1339276,
+      "sha256": "89ff1e92c82d0b936cd44ae6d973ef87d1c37130ce3e600a30ccf2d63ac1faef",
+      "redistribution_license": "Not stated; local provenance record, not a software license grant"
+    }
+  ],
+  "official_gitee_probes": [
+    {
+      "url": "https://gitee.com/PowerHarmony/device_board_openvalley/tree/master/niobeu4",
+      "status": 405,
+      "final": "https://gitee.com/PowerHarmony/device_board_openvalley/tree/master/niobeu4",
+      "type": "text/html; charset=utf-8",
+      "bytes": 803,
+      "saved": "/tmp/phm-source-probe/00.body",
+      "sample": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n\t<meta charset=\"UTF-8\">\n\t<meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalab",
+      "seconds": 0.39
+    },
+    {
+      "url": "https://gitee.com/PowerHarmony/vendor_openvalley",
+      "status": 404,
+      "final": "https://gitee.com/PowerHarmony/vendor_openvalley",
+      "type": "text/html; charset=utf-8",
+      "bytes": 7187,
+      "saved": "/tmp/phm-source-probe/01.body",
+      "sample": "<!DOCTYPE html>\n<html>\n\n<head>\n  <meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\n  <title>你所访问的页面不存在 (404)</title>\n  <link href=\"/static/errors/favicon.ico\" rel=\"shortcut icon\" t",
+      "seconds": 0.42
+    },
+    {
+      "url": "https://gitee.com/PowerHarmony/device_soc_esp/tree/master/esp32",
+      "status": 405,
+      "final": "https://gitee.com/PowerHarmony/device_soc_esp/tree/master/esp32",
+      "type": "text/html; charset=utf-8",
+      "bytes": 803,
+      "saved": "/tmp/phm-source-probe/02.body",
+      "sample": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n\t<meta charset=\"UTF-8\">\n\t<meta http-equiv=\"X-UA-Compatible\" content=\"IE=edge\">\n\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalab",
+      "seconds": 0.35
+    },
+    {
+      "url": "https://gitee.com/PowerHarmony/device_board_openvalley/raw/master/README.md",
+      "status": 404,
+      "final": "https://gitee.com/PowerHarmony/device_board_openvalley/raw/master/README.md",
+      "type": "text/plain; charset=UTF-8",
+      "bytes": 46,
+      "saved": "/tmp/phm-source-probe/03.body",
+      "sample": "[session-c64329b9] Route error: 404 not found!",
+      "seconds": 0.42
+    },
+    {
+      "url": "https://gitee.com/PowerHarmony/vendor_openvalley/raw/master/README.md",
+      "status": 404,
+      "final": "https://gitee.com/PowerHarmony/vendor_openvalley/raw/master/README.md",
+      "type": "text/plain; charset=UTF-8",
+      "bytes": 46,
+      "saved": "/tmp/phm-source-probe/04.body",
+      "sample": "[session-554f569c] Route error: 404 not found!",
+      "seconds": 0.42
+    },
+    {
+      "url": "https://gitee.com/PowerHarmony/device_soc_esp/raw/master/README.md",
+      "status": 404,
+      "final": "https://gitee.com/PowerHarmony/device_soc_esp/raw/master/README.md",
+      "type": "text/plain; charset=UTF-8",
+      "bytes": 46,
+      "saved": "/tmp/phm-source-probe/05.body",
+      "sample": "[session-0c45a295] Route error: 404 not found!",
+      "seconds": 0.43
+    },
+    {
+      "url": "https://gitee.com/api/v5/repos/PowerHarmony/device_board_openvalley",
+      "status": 404,
+      "final": "https://gitee.com/api/v5/repos/PowerHarmony/device_board_openvalley",
+      "type": "application/json",
+      "bytes": 31,
+      "saved": "/tmp/phm-source-probe/06.body",
+      "sample": "{\"message\":\"Not Found Project\"}",
+      "seconds": 0.42
+    },
+    {
+      "url": "https://gitee.com/api/v5/repos/PowerHarmony/vendor_openvalley",
+      "status": 404,
+      "final": "https://gitee.com/api/v5/repos/PowerHarmony/vendor_openvalley",
+      "type": "application/json",
+      "bytes": 31,
+      "saved": "/tmp/phm-source-probe/07.body",
+      "sample": "{\"message\":\"Not Found Project\"}",
+      "seconds": 0.41
+    },
+    {
+      "url": "https://gitee.com/api/v5/repos/PowerHarmony/device_soc_esp",
+      "status": 404,
+      "final": "https://gitee.com/api/v5/repos/PowerHarmony/device_soc_esp",
+      "type": "application/json",
+      "bytes": 31,
+      "saved": "/tmp/phm-source-probe/08.body",
+      "sample": "{\"message\":\"Not Found Project\"}",
+      "seconds": 0.38
+    }
+  ]
+}

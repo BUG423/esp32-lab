@@ -292,8 +292,8 @@ class HdfSpiDriver:
             if not self.is_open:
                 return HDF_FAILURE, b""
             self.cs_asserted = True
-            # Full-duplex simulation (echo inverted bytes or loopback)
-            rx_data = bytes([b ^ 0xFF for b in tx_data])
+            # Explicit host loopback model, independent of a physical SPI slave.
+            rx_data = bytes(tx_data)
             self.cs_asserted = False
             return HDF_SUCCESS, rx_data
 

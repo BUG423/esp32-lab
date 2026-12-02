@@ -19,6 +19,7 @@ from contextvars import ContextVar
 from typing import Any, Awaitable, Callable
 
 import httpx
+from .config import settings
 
 log = logging.getLogger("pal.tools")
 
@@ -27,17 +28,21 @@ log = logging.getLogger("pal.tools")
 # ---------------------------------------------------------------------------
 
 _CURRENT_SESSION: ContextVar[str] = ContextVar("openpal_session", default="global")
+_CURRENT_SENDER: ContextVar = ContextVar("openpal_sender", default=None)
+
 _NOTES: dict[str, list[str]] = defaultdict(list)
 
 
 @contextmanager
-def session_scope(session_id: str):
+def session_scope(session_id: str, sender=None):
     """Bind tool state and UI events to one conversation session."""
     token = _CURRENT_SESSION.set(session_id)
+    sender_token = _CURRENT_SENDER.set(sender or _CURRENT_SENDER.get())
     try:
         yield
     finally:
         _CURRENT_SESSION.reset(token)
+        _CURRENT_SENDER.reset(sender_token)
 
 
 def drop_session(session_id: str) -> None:
@@ -94,7 +99,6 @@ async def tool_get_weather(args: dict) -> dict:
 
 async def tool_control_led(args: dict) -> dict:
     """Control only the device/browser attached to the calling session."""
-    from . import main as main_mod
 
     color = str(args.get("color") or "#2ee6a8")
     on = bool(args.get("on", True))
@@ -104,7 +108,8 @@ async def tool_control_led(args: dict) -> dict:
         "on": on,
         "color": color,
     }
-    delivered = await main_mod.send_to_session(_CURRENT_SESSION.get(), payload)
+    sender = _CURRENT_SENDER.get()
+    delivered = await sender(payload) if sender else False
     return {"ok": delivered, "led_on": on, "color": color}
 
 
@@ -289,10 +294,18 @@ TOOLS: dict[str, dict] = {
 
 
 def openai_tool_schemas() -> list[dict]:
-    return [t["schema"] for t in TOOLS.values()]
+    return [t["schema"] for name, t in TOOLS.items() if tool_enabled(name)]
+
+
+def tool_enabled(name: str) -> bool:
+    return settings.enable_tools and (not settings.enabled_tools or name in settings.enabled_tools)
 
 
 async def call_tool(name: str, arguments: dict) -> dict:
+    if not tool_enabled(name):
+        return {"error": f"tool disabled: {name}"}
+    if not isinstance(arguments, dict):
+        return {"error": "tool arguments must be an object"}
     entry = TOOLS.get(name)
     if not entry:
         return {"error": f"unknown tool: {name}"}
@@ -302,17 +315,9 @@ async def call_tool(name: str, arguments: dict) -> dict:
         log.exception("tool %s failed", name)
         result = {"error": str(e)}
 
-    # Tool diagnostics belong to the caller; arguments/results may be private.
-    try:
-        from . import main as main_mod
-        await main_mod.send_to_session(_CURRENT_SESSION.get(), {
-            "type": "tool",
-            "name": name,
-            "args": arguments or {},
-            "result": result,
-        })
-    except Exception:
-        pass
+    sender = _CURRENT_SENDER.get()
+    if sender:
+        await sender({"type": "tool", "name": name, "result": result})
     return result
 
 

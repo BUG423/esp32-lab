@@ -1,0 +1,28 @@
+[Unit]
+Description=MeterLink read-only live dashboard
+After=network.target meterlink-collector.service
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/root/workspace/meterlink-dashboard
+Environment=PYTHONDONTWRITEBYTECODE=1
+Environment=METERLINK_COLLECTOR_SOURCE=/root/workspace/meterlink-cloud
+ExecStart=/root/workspace/meterlink-cloud/.venv/bin/python /root/workspace/meterlink-dashboard/server.py --host 0.0.0.0 --port 80 --database /root/workspace/meterlink-cloud/data/history.sqlite3 --token-file /root/workspace/meterlink-dashboard/.secrets/view.key
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadOnlyPaths=/root/workspace/meterlink-dashboard /root/workspace/meterlink-cloud
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+MemoryMax=128M
+TasksMax=32
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

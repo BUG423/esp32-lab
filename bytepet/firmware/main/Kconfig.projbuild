@@ -28,4 +28,20 @@ menu "bytepet Configuration"
             How often the pet tick task wakes up. One virtual minute
             is always 60000 ms of wall time regardless of this value.
 
+    config BYTEPET_OLED_ENABLE
+        bool "Enable physical SSD1306 128x64 OLED"
+        default n
+    config BYTEPET_OLED_SDA
+        int "OLED SDA GPIO"
+        depends on BYTEPET_OLED_ENABLE
+        default 21
+    config BYTEPET_OLED_SCL
+        int "OLED SCL GPIO"
+        depends on BYTEPET_OLED_ENABLE
+        default 22
+    config BYTEPET_OLED_ADDRESS
+        hex "OLED I2C address"
+        range 0x3c 0x3d
+        depends on BYTEPET_OLED_ENABLE
+        default 0x3c
 endmenu

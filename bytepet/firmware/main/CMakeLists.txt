@@ -5,11 +5,13 @@ idf_component_register(
         "wifi_manager.c"
         "web_server.c"
         "button.c"
+        "display.c"
     INCLUDE_DIRS
         "."
     EMBED_FILES
         "web/index.html"
     REQUIRES
+        lab_support lab_http esp_driver_i2c
         nvs_flash
         esp_wifi
         esp_netif

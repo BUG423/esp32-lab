@@ -10,6 +10,7 @@
 #include "esp_http_server.h"
 #include "esp_mac.h"
 #include "cJSON.h"
+#include "lab_http.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 
@@ -22,7 +23,6 @@ extern const uint8_t index_html_start[] asm("_binary_index_html_start");
 extern const uint8_t index_html_end[] asm("_binary_index_html_end");
 
 static httpd_handle_t s_server;
-static int s_ws_fds[WS_MAX_CLIENTS];
 static SemaphoreHandle_t s_lock;
 static bassline_state_t s_state;
 
@@ -51,7 +51,7 @@ void web_server_get_state(bassline_state_t *out)
 
 void web_server_update_bins(const float *bins, int n_bins, float vu)
 {
-    if (!s_lock || !bins) {
+    if (!s_lock || !bins || n_bins <= 0) {
         return;
     }
     xSemaphoreTake(s_lock, portMAX_DELAY);
@@ -188,53 +188,8 @@ void web_server_broadcast(void)
         return;
     }
 
-    size_t len = strlen(printed);
-    httpd_ws_frame_t frame = {
-        .final = true,
-        .fragmented = false,
-        .type = HTTPD_WS_TYPE_TEXT,
-        .payload = (uint8_t *)printed,
-        .len = len,
-    };
-
-    for (int i = 0; i < WS_MAX_CLIENTS; i++) {
-        if (s_ws_fds[i] < 0) {
-            continue;
-        }
-        esp_err_t err = httpd_ws_send_frame_async(s_server, s_ws_fds[i], &frame);
-        if (err != ESP_OK) {
-            ESP_LOGW(TAG, "ws send fd=%d failed: %s", s_ws_fds[i], esp_err_to_name(err));
-            s_ws_fds[i] = -1;
-        }
-    }
+    lab_ws_broadcast(s_server, printed);
     free(printed);
-}
-
-static void s_ws_register(int fd)
-{
-    for (int i = 0; i < WS_MAX_CLIENTS; i++) {
-        if (s_ws_fds[i] == fd) {
-            return;
-        }
-    }
-    for (int i = 0; i < WS_MAX_CLIENTS; i++) {
-        if (s_ws_fds[i] < 0) {
-            s_ws_fds[i] = fd;
-            ESP_LOGI(TAG, "ws client fd=%d registered", fd);
-            return;
-        }
-    }
-}
-
-static void s_ws_unregister(int fd)
-{
-    for (int i = 0; i < WS_MAX_CLIENTS; i++) {
-        if (s_ws_fds[i] == fd) {
-            s_ws_fds[i] = -1;
-            ESP_LOGI(TAG, "ws client fd=%d gone", fd);
-            return;
-        }
-    }
 }
 
 static esp_err_t s_ws_handler(httpd_req_t *req)
@@ -243,7 +198,6 @@ static esp_err_t s_ws_handler(httpd_req_t *req)
 
     if (req->method == HTTP_GET) {
         ESP_LOGI(TAG, "ws handshake fd=%d", fd);
-        s_ws_register(fd);
         return ESP_OK;
     }
 
@@ -253,15 +207,14 @@ static esp_err_t s_ws_handler(httpd_req_t *req)
     esp_err_t err = httpd_ws_recv_frame(req, &frame, 0);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "ws recv failed: %s", esp_err_to_name(err));
-        s_ws_unregister(fd);
         return err;
     }
 
     if (frame.type == HTTPD_WS_TYPE_CLOSE) {
-        s_ws_unregister(fd);
         return ESP_OK;
     }
-    if (frame.len == 0 || frame.len > 1024) {
+    if (frame.type != HTTPD_WS_TYPE_TEXT || frame.len > 1024) return ESP_FAIL;
+    if (frame.len == 0) {
         return ESP_OK;
     }
 
@@ -298,9 +251,6 @@ static esp_err_t s_health_handler(httpd_req_t *req)
 
 esp_err_t web_server_start(void)
 {
-    for (int i = 0; i < WS_MAX_CLIENTS; i++) {
-        s_ws_fds[i] = -1;
-    }
     s_lock = xSemaphoreCreateMutex();
     if (!s_lock) {
         return ESP_ERR_NO_MEM;

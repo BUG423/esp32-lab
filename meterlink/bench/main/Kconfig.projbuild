@@ -1,0 +1,80 @@
+menu "MeterLink USB / Wi-Fi bench"
+
+config METERLINK_BENCH_CELL_ENABLE
+    bool "Enable the optional UART2 cellular diagnostic console"
+    default y
+
+config METERLINK_BENCH_SAMPLE_CONSOLE
+    bool "Log enqueued MQTT samples to the USB console for independent comparison"
+    default n
+
+config METERLINK_BENCH_WIFI_SSID
+    string "Temporary bench Wi-Fi SSID"
+    default ""
+
+config METERLINK_BENCH_WIFI_PASSWORD
+    string "Temporary bench Wi-Fi password"
+    default ""
+
+config METERLINK_BENCH_RX_GPIO
+    int "UART1 receive GPIO (module TTL output -> this pin)"
+    range 0 48
+    default 18
+
+config METERLINK_BENCH_TX_GPIO
+    int "UART1 transmit GPIO (only driven if TX is enabled)"
+    range 0 48
+    default 17
+
+config METERLINK_BENCH_BAUD
+    int "UART baud rate, 8N1"
+    range 300 115200
+    default 9600
+
+config METERLINK_BENCH_TX_ENABLE
+    bool "Enable Modbus RTU sensor polling"
+    default y
+    help
+        Poll a common temperature/humidity sensor using function 03. Verify
+        the sensor register map before treating the values as production data.
+
+config METERLINK_BENCH_PASSIVE_OBSERVER
+    bool "Observe an external UART master with the configured TX pin released"
+    depends on !METERLINK_BENCH_TX_ENABLE
+    default n
+    help
+        Keep the TX GPIO as a floating input across boots, disable UART transmit
+        console commands, and verify output enables. RX data still uploads over
+        Wi-Fi. An external controller can then drive the transceiver input.
+
+config METERLINK_BENCH_DE_GPIO
+    int "Optional DE + /RE GPIO (-1 for auto-direction modules)"
+    depends on METERLINK_BENCH_TX_ENABLE
+    range -1 48
+    default -1
+
+config METERLINK_BENCH_MODBUS_SLAVE
+    int "Modbus sensor slave address"
+    range 1 247
+    default 1
+
+config METERLINK_BENCH_MODBUS_START_REG
+    int "Modbus sensor first register"
+    range 0 65535
+    default 0
+
+config METERLINK_BENCH_QUERY_INTERVAL
+    int "Modbus query interval (seconds)"
+    range 2 300
+    default 5
+
+config METERLINK_BENCH_BROKER
+    string "Public test broker URI"
+    default "mqtt://broker.emqx.io:1883"
+
+config METERLINK_BENCH_INTERVAL
+    int "Runtime status interval (seconds)"
+    range 2 300
+    default 5
+
+endmenu

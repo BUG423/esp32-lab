@@ -25,8 +25,8 @@ typedef struct tagQueueInfo {
 
 UINT32 LOS_QueueCreate(CHAR *pcQueueName, UINT16 usLen, UINT32 *puwQueueID, UINT32 uwFlags, UINT16 usMaxMsgSize);
 UINT32 LOS_QueueDelete(UINT32 uwQueueID);
-UINT32 LOS_QueueRead(UINT32 uwQueueID, VOID *pBufferAddr, UINT32 uwBufferSize, UINT32 uwTimeout);
-UINT32 LOS_QueueWrite(UINT32 uwQueueID, VOID *pBufferAddr, UINT32 uwBufferSize, UINT32 uwTimeout);
+UINT32 LOS_QueueReadCopy(UINT32 uwQueueID, VOID *pBufferAddr, UINT32 *puwBufferSize, UINT32 uwTimeout);
+UINT32 LOS_QueueWriteCopy(UINT32 uwQueueID, const VOID *pBufferAddr, UINT32 uwBufferSize, UINT32 uwTimeout);
 UINT32 LOS_QueueInfoGet(UINT32 uwQueueID, QUEUE_INFO_S *pstQueueInfo);
 
 #ifdef __cplusplus

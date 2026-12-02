@@ -1,4 +1,5 @@
 idf_component_register(
+    WHOLE_ARCHIVE
     SRCS
         "src/hdf_manager.c"
         "src/hdf_gpio.c"
@@ -8,6 +9,7 @@ idf_component_register(
     INCLUDE_DIRS
         "include"
     REQUIRES
+        adapter_support
         driver
         hilog_lite
         freertos

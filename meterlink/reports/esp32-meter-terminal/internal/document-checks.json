@@ -1,0 +1,34 @@
+{
+  "markdown_files": 14,
+  "local_links_checked": 128,
+  "missing_links": [],
+  "public_sensitive_matches": [],
+  "figure_ids": [
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "D01",
+    "H01",
+    "H02",
+    "H03",
+    "H04",
+    "S01",
+    "T01",
+    "T02",
+    "T03",
+    "T04"
+  ],
+  "unregistered_figures": [],
+  "main_chinese_characters": 1619,
+  "main_image_slots": [
+    "S01",
+    "H01",
+    "H03",
+    "C02"
+  ],
+  "main_defensive_phrases_found": [],
+  "previous_user_draft_chinese_characters": 3809,
+  "main_reduction_percent": 57.5,
+  "passed": true
+}

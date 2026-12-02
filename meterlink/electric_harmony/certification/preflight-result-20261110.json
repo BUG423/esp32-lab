@@ -1,0 +1,126 @@
+{
+  "generated_at": "2026-11-10T02:46:45.094823+00:00",
+  "scope": "ESP-IDF development-board EN-reset persistence and Flash trace correction",
+  "board": {
+    "port": "COM8",
+    "transport": "Windows isolated Python from WSL; no WSL serial device visible",
+    "device_id": "ml-2884858a55d8",
+    "mac": "28:84:85:8a:55:d8",
+    "chip": "ESP32-S3 revision v0.2",
+    "flash_bytes": 16777216,
+    "psram_bytes": 8388608
+  },
+  "official_phm_sdk_integrated": false,
+  "official_xts_executed": false,
+  "official_certification_completed": false,
+  "external_messages_sent": false,
+  "versions": {
+    "0.2.7": {
+      "evidence": "meterlink/electric_harmony/results/20261110-reset-persistence.json",
+      "raw_serial_log": "meterlink/electric_harmony/results/20261110-reset-persistence.serial.log",
+      "result": "passed_with_recovery",
+      "cycles_completed": 5,
+      "initial_counter": 27,
+      "baseline_counter": 28,
+      "final_counter": 38,
+      "boot_ids": [
+        "c8a20996",
+        "d49f3481",
+        "18774ef1",
+        "fd93905e",
+        "194e412f"
+      ],
+      "boot_recovery_counts": [
+        1,
+        2,
+        1,
+        1,
+        1
+      ],
+      "native_write_failures_observed": 6,
+      "failed_trace_count": 6,
+      "failed_traces_with_blank_preimage": 5,
+      "successful_matching_write_captures": 11,
+      "stale_recheck_lines_after_success": 12,
+      "post_reset_runtime": {
+        "evidence": "meterlink/electric_harmony/results/20261110-post-reset-runtime.jsonl",
+        "serial_verified": true,
+        "mqtt_verified": true,
+        "mqtt_report_equals_serial_report": true,
+        "boot_id": "194e412f",
+        "counter": 39
+      }
+    },
+    "0.2.8": {
+      "evidence": "meterlink/electric_harmony/results/20261110-reset-persistence-0.2.8.json",
+      "raw_serial_log": "meterlink/electric_harmony/results/20261110-reset-persistence-0.2.8.serial.log",
+      "result": "passed_with_recovery",
+      "cycles_completed": 5,
+      "initial_counter": 40,
+      "baseline_counter": 41,
+      "final_counter": 51,
+      "boot_ids": [
+        "4c11e18a",
+        "c6dcd716",
+        "24ce40ed",
+        "cb54f372",
+        "7405e591"
+      ],
+      "boot_recovery_counts": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "native_write_failures_observed": 5,
+      "failed_trace_count": 5,
+      "failed_traces_with_blank_preimage": 5,
+      "successful_matching_write_captures": 11,
+      "stale_recheck_lines_after_success": 0,
+      "post_reset_runtime": {
+        "evidence": "meterlink/electric_harmony/results/20261110-post-reset-runtime-0.2.8.jsonl",
+        "serial_verified": true,
+        "mqtt_verified": true,
+        "mqtt_report_equals_serial_report": true,
+        "boot_id": "7405e591",
+        "counter": 52
+      }
+    }
+  },
+  "host_tests": {
+    "result": "passed",
+    "count": 14,
+    "log": "meterlink/electric_harmony/results/20261110-host-verifier-tests.log",
+    "scope": "13 synthetic verifier cases plus real flash_trace.c under API doubles and ASan/UBSan"
+  },
+  "build": {
+    "result": "passed",
+    "app_version": "0.2.8",
+    "idf_version": "v5.5.1",
+    "app_sha256": "b9e23acbb9d3c2090ff7230582f5304266d1905853cf7c9cbfa15171892181b5",
+    "app_bytes": 974976,
+    "manifest": "meterlink/electric_harmony/results/20261110/artifacts/trace-reset-0.2.8/manifest.json",
+    "log": "meterlink/electric_harmony/results/20261110-build-0.2.8.log"
+  },
+  "flash": {
+    "result": "passed",
+    "baud": 115200,
+    "backup_requested": false,
+    "full_chip_erase": false,
+    "esptool_digest_verifications": 3,
+    "log": "meterlink/electric_harmony/results/20261110-flash-0.2.8.log"
+  },
+  "current_firmware": "0.2.8",
+  "continuous_serial_monitor_running": false,
+  "storage_reliability_accepted": false,
+  "power_loss_tested": false,
+  "limitations": [
+    "EN resets occurred only after completed commit/reopen checks; no interruption during programming or physical power-loss test.",
+    "Both firmware versions still produced native Flash write verification failures and required bounded recovery.",
+    "0.2.7 successful trace records could print stale recheck buffers; 0.2.8 clears records before reuse.",
+    "This is ESP-IDF engineering evidence, not PHM/XTS or certification.",
+    "RS485, infrared and ML307R external devices were not tested in this run.",
+    "Only PHM/PowerHarmony/电鸿/XTS/PCS filename candidates at Windows Downloads top level were checked; official SDK distribution policy was not rechecked online."
+  ]
+}

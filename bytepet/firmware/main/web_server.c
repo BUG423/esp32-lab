@@ -18,6 +18,7 @@
 #include "esp_http_server.h"
 #include "esp_timer.h"
 #include "cJSON.h"
+#include "lab_http.h"
 
 #include "pet.h"
 #include "sdkconfig.h"
@@ -32,8 +33,6 @@ extern const unsigned char index_html_start[] asm("_binary_index_html_start");
 extern const unsigned char index_html_end[]   asm("_binary_index_html_end");
 
 static httpd_handle_t s_server;
-static int s_ws_fds[WEB_WS_CLIENTS_MAX];
-static int s_ws_count;
 
 /* ---- JSON helpers ---- */
 
@@ -76,26 +75,10 @@ static void web_build_state_json(char *buf, size_t buflen)
 
 static void web_broadcast_state(void)
 {
-    if (s_ws_count == 0 || s_server == NULL) {
-        return;
-    }
-    char payload[768];
+    if (!s_server) return;
+    char payload[1024];
     web_build_state_json(payload, sizeof(payload));
-    if (payload[0] == '\0') {
-        return;
-    }
-
-    httpd_ws_frame_t ws_pkt = {
-        .final = true,
-        .fragmented = false,
-        .type = HTTPD_WS_TYPE_TEXT,
-        .payload = (uint8_t *)payload,
-        .len = strlen(payload),
-    };
-
-    for (int i = 0; i < s_ws_count; i++) {
-        httpd_ws_send_frame_async(s_server, s_ws_fds[i], &ws_pkt);
-    }
+    if (payload[0]) lab_ws_broadcast(s_server, payload);
 }
 
 static void web_ws_task(void *arg)
@@ -119,10 +102,24 @@ static esp_err_t web_root_get(httpd_req_t *req)
 
 static esp_err_t web_state_get(httpd_req_t *req)
 {
-    char payload[768];
+    char payload[1024];
     web_build_state_json(payload, sizeof(payload));
     httpd_resp_set_type(req, "application/json");
     return httpd_resp_send(req, payload, HTTPD_RESP_USE_STRLEN);
+}
+
+static pet_action_t parse_action(const char *body)
+{
+    cJSON *root = cJSON_Parse(body);
+    cJSON *value = root ? cJSON_GetObjectItemCaseSensitive(root, "action") : NULL;
+    const char *name = cJSON_IsString(value) ? value->valuestring : body;
+    pet_action_t action = PET_ACTION_MAX;
+    if (strcmp(name, "feed") == 0) action = PET_ACTION_FEED;
+    else if (strcmp(name, "play") == 0) action = PET_ACTION_PLAY;
+    else if (strcmp(name, "clean") == 0) action = PET_ACTION_CLEAN;
+    else if (strcmp(name, "sleep") == 0) action = PET_ACTION_SLEEP;
+    cJSON_Delete(root);
+    return action;
 }
 
 static esp_err_t web_action_post(httpd_req_t *req)
@@ -133,31 +130,17 @@ static esp_err_t web_action_post(httpd_req_t *req)
         httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "bad body");
         return ESP_FAIL;
     }
-    int received = httpd_req_recv(req, body, len);
-    if (received <= 0) {
-        httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "recv fail");
-        return ESP_FAIL;
-    }
-    body[received] = '\0';
+    if (lab_http_read_body(req, body, sizeof(body)) != ESP_OK) return ESP_FAIL;
 
-    /* accept {"action":"feed"} or bare word */
-    pet_action_t action = PET_ACTION_MAX;
-    if (strstr(body, "feed")) {
-        action = PET_ACTION_FEED;
-    } else if (strstr(body, "play")) {
-        action = PET_ACTION_PLAY;
-    } else if (strstr(body, "clean")) {
-        action = PET_ACTION_CLEAN;
-    } else if (strstr(body, "sleep")) {
-        action = PET_ACTION_SLEEP;
-    }
+    pet_action_t action = parse_action(body);
 
     if (action == PET_ACTION_MAX) {
         httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "unknown action");
         return ESP_FAIL;
     }
 
-    pet_do_action(action);
+    esp_err_t result = pet_do_action(action);
+    if (result != ESP_OK) return httpd_resp_send_err(req, HTTPD_500_INTERNAL_SERVER_ERROR, "pet persistence failed");
     web_broadcast_state();
 
     httpd_resp_set_type(req, "application/json");
@@ -167,21 +150,8 @@ static esp_err_t web_action_post(httpd_req_t *req)
 static esp_err_t web_ws_handler(httpd_req_t *req)
 {
     if (req->method == HTTP_GET) {
-        /* register client */
-        int fd = httpd_req_to_sockfd(req);
-        bool known = false;
-        for (int i = 0; i < s_ws_count; i++) {
-            if (s_ws_fds[i] == fd) {
-                known = true;
-                break;
-            }
-        }
-        if (!known && s_ws_count < WEB_WS_CLIENTS_MAX) {
-            s_ws_fds[s_ws_count++] = fd;
-            ESP_LOGI(TAG, "ws client connected fd=%d (n=%d)", fd, s_ws_count);
-        }
         /* push current state immediately */
-        char payload[768];
+        char payload[1024];
         web_build_state_json(payload, sizeof(payload));
         if (payload[0] != '\0') {
             httpd_ws_frame_t ws_pkt = {
@@ -205,7 +175,8 @@ static esp_err_t web_ws_handler(httpd_req_t *req)
         ESP_LOGW(TAG, "ws recv_frame failed: %s", esp_err_to_name(err));
         return err;
     }
-    if (ws_pkt.len == 0 || ws_pkt.len > 127) {
+    if (ws_pkt.type != HTTPD_WS_TYPE_TEXT || ws_pkt.len > 127) return ESP_FAIL;
+    if (ws_pkt.len == 0) {
         return ESP_OK;
     }
     uint8_t *buf = calloc(1, ws_pkt.len + 1);
@@ -219,15 +190,8 @@ static esp_err_t web_ws_handler(httpd_req_t *req)
         return err;
     }
 
-    if (strstr((char *)buf, "feed")) {
-        pet_do_action(PET_ACTION_FEED);
-    } else if (strstr((char *)buf, "play")) {
-        pet_do_action(PET_ACTION_PLAY);
-    } else if (strstr((char *)buf, "clean")) {
-        pet_do_action(PET_ACTION_CLEAN);
-    } else if (strstr((char *)buf, "sleep")) {
-        pet_do_action(PET_ACTION_SLEEP);
-    }
+    pet_action_t action = parse_action((char *)buf);
+    if (action != PET_ACTION_MAX) pet_do_action(action);
     free(buf);
 
     web_broadcast_state();

@@ -1,0 +1,7 @@
+firmware/build*/
+firmware/managed_components/
+firmware/sdkconfig
+firmware/sdkconfig.old
+**/mqtt_credentials.local.h
+.local/
+**/build_private*/

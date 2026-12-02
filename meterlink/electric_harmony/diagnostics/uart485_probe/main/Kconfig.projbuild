@@ -1,0 +1,21 @@
+menu "Read-only UART485 diagnostic"
+
+config UART485_PROBE_RX_GPIO
+    int "ESP UART RX GPIO"
+    range 0 48
+    default 18
+
+config UART485_PROBE_TX_GPIO
+    int "ESP UART TX GPIO"
+    range 0 48
+    default 17
+
+config UART485_ENABLE_CELL_BRIDGE
+    bool "Enable USB-console AT bridge to UART2 RX11/TX12"
+    default n
+    help
+        For authorized cellular diagnostics and MQTT upload tests. The bridge
+        executes CELL AT commands supplied by the host; it does not start a
+        packet session or publish on its own.
+
+endmenu

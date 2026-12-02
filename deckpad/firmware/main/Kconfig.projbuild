@@ -4,17 +4,13 @@ menu "DeckPad Configuration"
         string "BLE device name"
         default "DeckPad"
 
-    config DECKPAD_WIFI_SSID
-        string "WiFi SSID (for web config)"
-        default "your-ssid"
-
-    config DECKPAD_WIFI_PASSWORD
-        string "WiFi Password"
-        default "your-password"
+    config DECKPAD_AP_PASSWORD
+        string "Configuration SoftAP password (empty = open)"
+        default "deckpad123"
 
     config DECKPAD_NUM_BUTTONS
         int "Number of buttons"
-        range 1 8
+        range 1 4
         default 4
 
     config DECKPAD_BTN0_GPIO

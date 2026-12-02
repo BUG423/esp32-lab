@@ -100,6 +100,10 @@
     </div>
   </header>
 
+  <div class="row" style="margin-bottom:16px">
+    <input id="deviceToken" type="password" autocomplete="off" placeholder="设备令牌（服务端启用认证时填写，仅本标签页保存）" aria-label="设备令牌">
+    <button id="btnToken">连接</button>
+  </div>
   <div class="grid">
     <section class="card">
       <h2>对话</h2>
@@ -210,10 +214,19 @@ function send(data){
   return false;
 }
 
+$('deviceToken').value = sessionStorage.getItem('openpal-token') || '';
+$('btnToken').onclick = () => {
+  const token = $('deviceToken').value.trim();
+  if(token && !/^[A-Za-z0-9._~-]{1,128}$/.test(token)) { addMsg('system', '令牌应为 1–128 位 URL 安全 ASCII 字符'); return; }
+  sessionStorage.setItem('openpal-token', token);
+  if(ws) { ws.onclose = null; ws.close(); }
+  cleanupMic(false); stopPlayback(); connect();
+};
 function connect(){
   clearTimeout(reconnectTimer);
   const proto = location.protocol === 'https:' ? 'wss' : 'ws';
-  ws = new WebSocket(`${proto}://${location.host}/ws`);
+  const token = sessionStorage.getItem('openpal-token') || '';
+  ws = new WebSocket(`${proto}://${location.host}/ws`, token ? ['openpal', token] : []);
   ws.binaryType = 'arraybuffer';
 
   ws.onopen = () => {
@@ -221,12 +234,13 @@ function connect(){
     $('conn').textContent = 'live';
     send({type:'hello', protocol:2, client:'browser'});
   };
-  ws.onclose = () => {
+  ws.onclose = event => {
     $('conn').className = 'pill off';
     $('conn').textContent = 'offline';
     cleanupMic(false);
     stopPlayback();
-    reconnectTimer = setTimeout(connect, 1500);
+    if(event.code === 1008) addMsg('system', '连接被拒绝，请核对设备令牌后重新连接。');
+    else reconnectTimer = setTimeout(connect, 1500);
   };
   ws.onerror = () => ws.close();
   ws.onmessage = event => {

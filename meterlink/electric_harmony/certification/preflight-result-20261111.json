@@ -1,0 +1,58 @@
+{
+  "generated_at": "2026-11-11T02:19:10.658923+00:00",
+  "scope": "Guoyun ESP32-S3 OpenHarmony API-body preflight and public PHM source acquisition",
+  "board": {
+    "label_provided_by_user": "果云 ESP32-S3-N16R8",
+    "mac": "28:84:85:8a:55:d8",
+    "chip": "ESP32-S3 QFN56 revision v0.2",
+    "flash_jedec": "0b:4018",
+    "flash_bytes": 16777216,
+    "psram_bytes": 8388608
+  },
+  "transport": {
+    "windows_port": "COM8",
+    "wsl_port": "/dev/ttyUSB0",
+    "busid": "8-2",
+    "attached_to_wsl": true,
+    "windows_native_complete_run": true,
+    "wsl_complete_run_after_reattach": true,
+    "earlier_wsl_character_loss_root_cause_resolved": false
+  },
+  "public_sources": {
+    "phm_materials_acquired": true,
+    "sdk_guide_date": "2026-02-10",
+    "public_sdk_recipe": "OpenHarmony-v4.0-Release mini + public PHM components",
+    "public_dsoftbus_source_archived": true,
+    "complete_native_s3_sdk_available": false,
+    "test_tool_archive_contains": "only xts测试_v0.2.docx, not an executable",
+    "inventory": "meterlink/electric_harmony/vendor/sources-20261111/README.md"
+  },
+  "firmware": {
+    "project": "diagnostics/oh_api_preflight",
+    "version": "0.1.1",
+    "backend": "esp_idf",
+    "app_sha256": "4bb5fc613a7faafc8a90cfeb368057bc26d9d75d4a05e22c6efc0dcfe360f200",
+    "baud": 115200,
+    "backup_requested": false,
+    "full_chip_erase": false
+  },
+  "api_preflight": {
+    "upstream_overlay_case_bodies": 16,
+    "upstream_functional_assertions": 0,
+    "project_return_contracts": 12,
+    "upstream_execution_failures": 0,
+    "project_contract_failures": 0,
+    "win_result": "meterlink/electric_harmony/results/20261111-guoyun/oh-api-runtime-windows-0.1.1.json",
+    "wsl_result": "meterlink/electric_harmony/results/20261111-guoyun/oh-api-runtime-wsl-reconnect-0.1.1.json"
+  },
+  "native_openharmony_runtime": false,
+  "official_xts_run": false,
+  "official_phm_backend": false,
+  "certification_completed": false,
+  "coverage_matrix": "meterlink/electric_harmony/results/20261111-guoyun/compatibility-coverage.json",
+  "host_collector_tests_passed": 7,
+  "storage_writes_requested": false,
+  "external_io_driven": false,
+  "continuous_serial_monitor_running": false,
+  "next_technical_dependency": "Native S3 product/LX7 kernel/BSP and system services, followed by native suite integration; verify OH4.0 guide vs OH4.1 dsoftbus baseline difference."
+}

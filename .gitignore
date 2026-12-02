@@ -58,3 +58,31 @@ __pycache__/
 *~
 .DS_Store
 Thumbs.db
+
+# Generated verification and release outputs
+releases/
+openharmony-certification/deliverables/model-results/
+
+# Local diagnostic build variants and private/raw experiment receipts.
+# Source and curated reports remain tracked; see docs/handoff-2026-12-02.md.
+**/build_*/
+**/build-*/
+meterlink/**/results/
+openharmony-certification/review/
+meterlink/electric_harmony/diagnostics/official_nvs_example/initial-without-psram-build.log
+
+# Downloaded third-party documents/archives and acquisition logs are backed up
+# separately. Build-required licensed source snapshots are kept in Git.
+meterlink/electric_harmony/vendor/**/*.pdf
+meterlink/electric_harmony/vendor/**/*.docx
+meterlink/electric_harmony/vendor/**/*.zip
+meterlink/electric_harmony/vendor/**/*.tar.gz
+meterlink/electric_harmony/vendor/**/*.log
+meterlink/electric_harmony/vendor/**/manifest-checkout-path.txt
+meterlink/electric_harmony/vendor/**/local-sdk-search-*.json
+meterlink/**/*.log
+meterlink/electric_harmony/vendor/sources-20261104/adaptation-guide-202504.txt
+meterlink/electric_harmony/vendor/sources-20261104/adapted-devices-202510.txt
+meterlink/electric_harmony/vendor/sources-20261104/esp32s3-official-errata.txt
+meterlink/electric_harmony/vendor/sources-20261104/official-index.html
+meterlink/electric_harmony/vendor/sources-20261111/power-iot-phm/*.txt

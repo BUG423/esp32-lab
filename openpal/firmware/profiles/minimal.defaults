@@ -1,0 +1,4 @@
+# Same mandatory microphone, speaker and PTT path; remove the optional light.
+# CONFIG_OPENPAL_LED_ENABLE is not set
+CONFIG_OPENPAL_PLAYBACK_BUFFER_BYTES=8192
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y

@@ -150,7 +150,7 @@ void leds_show(void)
         ESP_LOGW(TAG, "rmt_transmit failed: %s", esp_err_to_name(err));
         return;
     }
-    rmt_tx_wait_all_done(s_chan, pdMS_TO_TICKS(50));
+    rmt_tx_wait_all_done(s_chan, -1);
 
     /* reset code: line low > 50 us */
     esp_rom_delay_us(80);

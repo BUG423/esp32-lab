@@ -1,156 +1,69 @@
-/*
- * Copyright (c) 2026 OpenHarmony Certification Project
- * Licensed under the Apache License, Version 2.0 (the "License");
- */
-
+/* Copyright (c) 2026 OpenHarmony Certification Project. Apache-2.0. */
 #include "los_swtmr.h"
 #include "los_config.h"
-#include <string.h>
-#include "freertos/FreeRTOS.h"
+#include "adapter_lock.h"
 #include "freertos/timers.h"
-#include "freertos/semphr.h"
-
-typedef struct {
-    TimerHandle_t xTimer;
-    SWTMR_PROC_FUNC pfnHandler;
-    UINT32 uwArg;
-    UINT8 ucMode;
-    BOOL inUse;
-} LosSwtmrEntry;
-
-static LosSwtmrEntry s_swtmrTable[LOSCFG_BASE_CORE_SWTMR_LIMIT];
-static SemaphoreHandle_t s_swtmrTableLock = NULL;
-static BOOL s_swtmrInitialized = FALSE;
-
-static void InitSwtmrTableIfNeeded(void)
+typedef struct { TimerHandle_t timer; SWTMR_PROC_FUNC handler; UINT32 arg; unsigned callbacks; } Entry;
+static Entry entries[LOSCFG_BASE_CORE_SWTMR_LIMIT];
+static _Atomic(SemaphoreHandle_t) storage;
+static void callback(TimerHandle_t timer)
 {
-    if (!s_swtmrInitialized) {
-        s_swtmrTableLock = xSemaphoreCreateMutex();
-        memset(s_swtmrTable, 0, sizeof(s_swtmrTable));
-        s_swtmrInitialized = TRUE;
-    }
-}
-
-static void FreeRTOSTimerCallback(TimerHandle_t xTimer)
-{
-    uint32_t timerId = (uint32_t)(uintptr_t)pvTimerGetTimerID(xTimer);
+    SemaphoreHandle_t lock = adapter_mutex(&storage);
+    unsigned id = (uintptr_t)pvTimerGetTimerID(timer);
     SWTMR_PROC_FUNC handler = NULL;
     UINT32 arg = 0;
-
-    if (s_swtmrTableLock) {
-        xSemaphoreTake(s_swtmrTableLock, portMAX_DELAY);
-        if (timerId < LOSCFG_BASE_CORE_SWTMR_LIMIT && s_swtmrTable[timerId].inUse) {
-            handler = s_swtmrTable[timerId].pfnHandler;
-            arg = s_swtmrTable[timerId].uwArg;
-        }
-        xSemaphoreGive(s_swtmrTableLock);
+    xSemaphoreTake(lock, portMAX_DELAY);
+    if (id < LOSCFG_BASE_CORE_SWTMR_LIMIT && entries[id].timer == timer) {
+        handler = entries[id].handler; arg = entries[id].arg; entries[id].callbacks++;
     }
-
-    if (handler != NULL) {
+    xSemaphoreGive(lock);
+    if (handler) {
         handler(arg);
+        xSemaphoreTake(lock, portMAX_DELAY);
+        entries[id].callbacks--;
+        xSemaphoreGive(lock);
     }
 }
-
-UINT32 LOS_SwtmrCreate(UINT32 uwInterval, UINT8 ucMode, SWTMR_PROC_FUNC pfnHandler, UINT16 *pusSwtmrId, UINT32 uwArg)
+UINT32 LOS_SwtmrCreate(UINT32 interval, UINT8 mode, SWTMR_PROC_FUNC handler, UINT16 *id, UINT32 arg)
 {
-    if (pusSwtmrId == NULL) {
-        return LOS_ERRNO_SWTMR_PTR_NULL;
-    }
-    if (pfnHandler == NULL || uwInterval == 0) {
+    if (!id) return LOS_ERRNO_SWTMR_PTR_NULL;
+    /* Automatic deletion mode is unsupported. Explicit lifetime avoids lying
+     * about deletion when the FreeRTOS daemon command queue is full. */
+    if (!handler || !interval || (mode != LOS_SWTMR_MODE_PERIOD && mode != LOS_SWTMR_MODE_NO_SELFDELETE))
         return LOS_ERRNO_SWTMR_INVALID;
+    SemaphoreHandle_t lock = adapter_mutex(&storage);
+    if (!lock) return LOS_ERRNO_SWTMR_INVALID;
+    xSemaphoreTake(lock, portMAX_DELAY);
+    UINT32 result = LOS_ERRNO_SWTMR_INVALID;
+    for (unsigned i = 1; i < LOSCFG_BASE_CORE_SWTMR_LIMIT; ++i) {
+        if (entries[i].timer) continue;
+        TimerHandle_t t = xTimerCreate("adapter", interval, mode == LOS_SWTMR_MODE_PERIOD,
+                                      (void *)(uintptr_t)i, callback);
+        if (t) { entries[i] = (Entry){t, handler, arg, 0}; *id = i; result = LOS_OK; }
+        break;
     }
-
-    InitSwtmrTableIfNeeded();
-
-    xSemaphoreTake(s_swtmrTableLock, portMAX_DELAY);
-    uint32_t allocatedId = 0xFFFFFFFF;
-    for (uint32_t i = 1; i < LOSCFG_BASE_CORE_SWTMR_LIMIT; i++) {
-        if (!s_swtmrTable[i].inUse) {
-            allocatedId = i;
-            s_swtmrTable[i].inUse = TRUE;
-            break;
+    xSemaphoreGive(lock);
+    return result;
+}
+static UINT32 command(UINT16 id, unsigned operation)
+{
+    SemaphoreHandle_t lock = adapter_mutex(&storage);
+    if (!lock || !id || id >= LOSCFG_BASE_CORE_SWTMR_LIMIT) return LOS_ERRNO_SWTMR_INVALID;
+    xSemaphoreTake(lock, portMAX_DELAY);
+    TimerHandle_t t = entries[id].timer;
+    BaseType_t ok = pdFAIL;
+    /* Never block on a timer command while holding a lock needed by daemon. */
+    if (t) {
+        if (operation == 0) ok = xTimerStart(t, 0);
+        else if (operation == 1) ok = xTimerStop(t, 0);
+        else if (!entries[id].callbacks) {
+            ok = xTimerDelete(t, 0);
+            if (ok == pdPASS) entries[id].timer = NULL;
         }
     }
-    xSemaphoreGive(s_swtmrTableLock);
-
-    if (allocatedId == 0xFFFFFFFF) {
-        return LOS_ERRNO_SWTMR_INVALID;
-    }
-
-    UBaseType_t autoReload = (ucMode == LOS_SWTMR_MODE_PERIOD) ? pdTRUE : pdFALSE;
-    TickType_t periodTicks = (TickType_t)uwInterval;
-    if (periodTicks == 0) periodTicks = 1;
-
-    TimerHandle_t t = xTimerCreate(
-        "los_tmr",
-        periodTicks,
-        autoReload,
-        (void *)(uintptr_t)allocatedId,
-        FreeRTOSTimerCallback
-    );
-
-    if (t == NULL) {
-        xSemaphoreTake(s_swtmrTableLock, portMAX_DELAY);
-        s_swtmrTable[allocatedId].inUse = FALSE;
-        xSemaphoreGive(s_swtmrTableLock);
-        return LOS_ERRNO_SWTMR_INVALID;
-    }
-
-    s_swtmrTable[allocatedId].xTimer = t;
-    s_swtmrTable[allocatedId].pfnHandler = pfnHandler;
-    s_swtmrTable[allocatedId].uwArg = uwArg;
-    s_swtmrTable[allocatedId].ucMode = ucMode;
-
-    *pusSwtmrId = (UINT16)allocatedId;
-    return LOS_OK;
+    xSemaphoreGive(lock);
+    return ok == pdPASS ? LOS_OK : LOS_ERRNO_SWTMR_INVALID;
 }
-
-UINT32 LOS_SwtmrStart(UINT16 usSwtmrId)
-{
-    InitSwtmrTableIfNeeded();
-    if (usSwtmrId == 0 || usSwtmrId >= LOSCFG_BASE_CORE_SWTMR_LIMIT || !s_swtmrTable[usSwtmrId].inUse) {
-        return LOS_ERRNO_SWTMR_INVALID;
-    }
-
-    if (xTimerStart(s_swtmrTable[usSwtmrId].xTimer, portMAX_DELAY) == pdPASS) {
-        return LOS_OK;
-    }
-    return LOS_ERRNO_SWTMR_INVALID;
-}
-
-UINT32 LOS_SwtmrStop(UINT16 usSwtmrId)
-{
-    InitSwtmrTableIfNeeded();
-    if (usSwtmrId == 0 || usSwtmrId >= LOSCFG_BASE_CORE_SWTMR_LIMIT || !s_swtmrTable[usSwtmrId].inUse) {
-        return LOS_ERRNO_SWTMR_INVALID;
-    }
-
-    if (xTimerStop(s_swtmrTable[usSwtmrId].xTimer, portMAX_DELAY) == pdPASS) {
-        return LOS_OK;
-    }
-    return LOS_ERRNO_SWTMR_INVALID;
-}
-
-UINT32 LOS_SwtmrDelete(UINT16 usSwtmrId)
-{
-    InitSwtmrTableIfNeeded();
-    if (usSwtmrId == 0 || usSwtmrId >= LOSCFG_BASE_CORE_SWTMR_LIMIT) {
-        return LOS_ERRNO_SWTMR_INVALID;
-    }
-
-    xSemaphoreTake(s_swtmrTableLock, portMAX_DELAY);
-    if (!s_swtmrTable[usSwtmrId].inUse) {
-        xSemaphoreGive(s_swtmrTableLock);
-        return LOS_ERRNO_SWTMR_INVALID;
-    }
-
-    TimerHandle_t t = s_swtmrTable[usSwtmrId].xTimer;
-    s_swtmrTable[usSwtmrId].xTimer = NULL;
-    s_swtmrTable[usSwtmrId].inUse = FALSE;
-    xSemaphoreGive(s_swtmrTableLock);
-
-    if (t != NULL) {
-        xTimerDelete(t, portMAX_DELAY);
-    }
-    return LOS_OK;
-}
+UINT32 LOS_SwtmrStart(UINT16 id) { return command(id, 0); }
+UINT32 LOS_SwtmrStop(UINT16 id) { return command(id, 1); }
+UINT32 LOS_SwtmrDelete(UINT16 id) { return command(id, 2); }

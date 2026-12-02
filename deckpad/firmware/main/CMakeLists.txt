@@ -11,6 +11,7 @@ idf_component_register(
     EMBED_FILES
         "web/index.html"
     REQUIRES
+        lab_support lab_http
         bt
         esp_hid
         nvs_flash

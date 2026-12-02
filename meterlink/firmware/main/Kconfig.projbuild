@@ -1,0 +1,222 @@
+menu "MeterLink terminal"
+
+config METERLINK_UART_PORT
+    int "Meter UART port"
+    range 0 2
+    default 1
+
+config METERLINK_UART_TX_GPIO
+    int "Meter UART TX GPIO"
+    range 0 48
+    default 17
+
+config METERLINK_UART_RX_GPIO
+    int "Meter UART RX GPIO"
+    range 0 48
+    default 18
+
+config METERLINK_UART_RTS_GPIO
+    int "RS-485 driver-enable GPIO (-1 disables hardware direction control)"
+    range -1 48
+    default 16
+
+config METERLINK_UART_RX_BUFFER
+    int "Meter UART RX buffer size"
+    range 256 8192
+    default 1024
+
+config METERLINK_IR_UART_PORT
+    int "Infrared UART port"
+    range 0 2
+    default 2
+
+config METERLINK_IR_TX_GPIO
+    int "Infrared UART TX GPIO"
+    range 0 48
+    default 13
+
+config METERLINK_IR_RX_GPIO
+    int "Infrared UART RX GPIO"
+    range 0 48
+    default 14
+
+config METERLINK_IR_EN_GPIO
+    int "Infrared head enable GPIO (-1 always enabled)"
+    range -1 48
+    default 15
+
+config METERLINK_IR_BAUD
+    int "Initial infrared baud (meter profile overrides)"
+    range 300 115200
+    default 1200
+
+choice METERLINK_IR_PARITY_CHOICE
+    prompt "Initial infrared parity (meter profile overrides)"
+    default METERLINK_IR_PARITY_EVEN
+
+config METERLINK_IR_PARITY_NONE
+    bool "None"
+
+config METERLINK_IR_PARITY_EVEN
+    bool "Even"
+
+config METERLINK_IR_PARITY_ODD
+    bool "Odd"
+
+endchoice
+
+choice METERLINK_IR_PHY_CHOICE
+    prompt "Infrared physical head"
+    default METERLINK_IR_PHY_MODULATED_38K
+
+config METERLINK_IR_PHY_RAW
+    bool "Unmodulated contact head"
+    help
+        Describes the attached head. Replace the physical head as required.
+
+config METERLINK_IR_PHY_MODULATED_38K
+    bool "External 38 kHz modulated head"
+    help
+        The external head must generate/demodulate the carrier. This option
+        does not generate a 38 kHz carrier on the ESP32 UART pin.
+
+endchoice
+
+
+config METERLINK_RS485_POWER_GPIO
+    int "RS485 isolated supply enable (-1 if always on)"
+    range -1 48
+    default 7
+
+config METERLINK_SAMPLE_PERIOD_S
+    int "Sampling cycle (seconds)"
+    range 60 86400
+    default 300
+
+config METERLINK_UPLOAD_PERIOD_S
+    int "Normal upload interval (seconds)"
+    range 60 86400
+    default 3600
+
+config METERLINK_BUS_SETTLE_MS
+    int "Optical head / isolated supply settling time (ms)"
+    range 1 5000
+    default 100
+
+config METERLINK_DEEP_SLEEP
+    bool "Deep sleep between sampling cycles"
+    default y
+
+config METERLINK_MODEM_UART
+    int "4G PPP UART (native USB is used for console)"
+    range 0 2
+    default 0
+
+config METERLINK_MODEM_TX_GPIO
+    int "4G UART TX GPIO"
+    range 0 48
+    default 43
+
+config METERLINK_MODEM_RX_GPIO
+    int "4G UART RX GPIO"
+    range 0 48
+    default 44
+
+config METERLINK_MODEM_BAUD
+    int "4G UART baud"
+    range 9600 921600
+    default 115200
+
+config METERLINK_MODEM_POWER_GPIO
+    int "4G load switch enable GPIO (-1 if always powered)"
+    range -1 48
+    default 41
+
+config METERLINK_MODEM_PKEY_GPIO
+    int "4G PWRKEY transistor drive GPIO (-1 if automatic boot)"
+    range -1 48
+    default 42
+
+config METERLINK_MODEM_PKEY_MS
+    int "PWRKEY pulse (check modem datasheet, ms)"
+    range 100 5000
+    default 1000
+
+config METERLINK_MODEM_BOOT_MS
+    int "Delay after PWRKEY release (ms)"
+    range 100 30000
+    default 3000
+
+config METERLINK_MODEM_SHUTDOWN_MS
+    int "Graceful shutdown to power cutoff delay (ms)"
+    range 100 30000
+    default 3000
+
+choice METERLINK_MODEM_MODEL
+    prompt "Official ESP-MODEM PPP adapter"
+    default METERLINK_MODEM_SIM7600
+config METERLINK_MODEM_SIM7600
+    bool "SIM7600 reference adapter (UART PPP)"
+config METERLINK_MODEM_GENERIC
+    bool "Generic PPP AT adapter (requires bench verification)"
+endchoice
+
+config METERLINK_MODEM_APN
+    string "SIM APN (empty disables dialing)"
+    default ""
+
+config METERLINK_CONNECT_TIMEOUT_S
+    int "4G attach + PPP time budget (seconds)"
+    range 15 300
+    default 90
+
+config METERLINK_UPLOAD_WINDOW_S
+    int "MQTT upload window (seconds)"
+    range 10 300
+    default 90
+
+config METERLINK_UPLOAD_MAX_RECORDS
+    int "Maximum records per upload window"
+    range 1 1024
+    default 128
+
+config METERLINK_ACK_TIMEOUT_S
+    int "Cloud database ACK timeout (seconds)"
+    range 1 120
+    default 10
+
+config METERLINK_MQTT_URI
+    string "Broker URI (mqtts://host:8883; empty disables dialing)"
+    default ""
+
+config METERLINK_MQTT_USERNAME
+    string "Broker username"
+    default ""
+
+config METERLINK_MQTT_PASSWORD
+    string "Broker password (stored in build artifacts)"
+    default ""
+
+config METERLINK_LAB_PLAINTEXT
+    bool "Allow mqtt:// for bench tests only"
+    default n
+
+config METERLINK_SNTP_SERVER
+    string "SNTP server"
+    default "pool.ntp.org"
+
+config METERLINK_RTC_DS3231
+    bool "Use external battery-backed DS3231 (UTC)"
+    default n
+
+config METERLINK_RTC_SDA
+    int "DS3231 I2C SDA GPIO"
+    range 0 48
+    default 8
+
+config METERLINK_RTC_SCL
+    int "DS3231 I2C SCL GPIO"
+    range 0 48
+    default 9
+
+endmenu

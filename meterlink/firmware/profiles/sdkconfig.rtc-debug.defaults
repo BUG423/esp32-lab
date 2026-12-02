@@ -1,0 +1,4 @@
+# Optional build coverage: external RTC + generic PPP + continuous bench loop.
+CONFIG_METERLINK_RTC_DS3231=y
+CONFIG_METERLINK_MODEM_GENERIC=y
+CONFIG_METERLINK_DEEP_SLEEP=n

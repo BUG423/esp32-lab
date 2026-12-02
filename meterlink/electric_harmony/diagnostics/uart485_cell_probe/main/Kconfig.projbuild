@@ -1,0 +1,13 @@
+menu "Read-only UART485 diagnostic"
+
+config UART485_PROBE_RX_GPIO
+    int "ESP UART RX GPIO"
+    range 0 48
+    default 18
+
+config UART485_PROBE_TX_GPIO
+    int "ESP UART TX GPIO"
+    range 0 48
+    default 17
+
+endmenu

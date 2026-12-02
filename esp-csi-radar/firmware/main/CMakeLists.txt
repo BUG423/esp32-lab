@@ -10,6 +10,7 @@ idf_component_register(
     EMBED_FILES
         "web/index.html"
     REQUIRES
+        lab_support lab_http
         esp_wifi
         esp_netif
         esp_event

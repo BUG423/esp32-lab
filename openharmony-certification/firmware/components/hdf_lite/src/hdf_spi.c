@@ -8,6 +8,8 @@
 #include "hdf_manager.h"
 #include "hdf_log.h"
 #include "driver/spi_master.h"
+#include "driver/gpio.h"
+#include "adapter_lock.h"
 #include <string.h>
 #include <stdlib.h>
 
@@ -16,10 +18,12 @@ typedef struct {
     uint32_t busNum;
     bool opened;
 } EspSpiDevice;
+static unsigned s_bus_users[2];
+static _Atomic(SemaphoreHandle_t) s_bus_lock;
 
 DevHandle SpiOpen(const struct SpiDevInfo *info)
 {
-    if (info == NULL) {
+    if (info == NULL || (info->busNum != 2 && info->busNum != 3) || !GPIO_IS_VALID_OUTPUT_GPIO(info->csPin) || info->speedHz > 40000000) {
         return NULL;
     }
 
@@ -45,8 +49,18 @@ DevHandle SpiOpen(const struct SpiDevInfo *info)
     };
 
     spi_host_device_t host = (info->busNum == 2) ? SPI2_HOST : SPI3_HOST;
-    spi_bus_initialize(host, &buscfg, SPI_DMA_CH_AUTO);
-    esp_err_t err = spi_bus_add_device(host, &devcfg, &dev->spiHandle);
+    SemaphoreHandle_t lock = adapter_mutex(&s_bus_lock);
+    if (!lock) { free(dev); return NULL; }
+    xSemaphoreTake(lock, portMAX_DELAY);
+    unsigned bus = info->busNum - 2;
+    esp_err_t err = ESP_OK;
+    if (!s_bus_users[bus]) err = spi_bus_initialize(host, &buscfg, SPI_DMA_CH_AUTO);
+    if (err == ESP_OK) {
+        err = spi_bus_add_device(host, &devcfg, &dev->spiHandle);
+        if (err == ESP_OK) s_bus_users[bus]++;
+        else if (!s_bus_users[bus]) spi_bus_free(host);
+    }
+    xSemaphoreGive(lock);
 
     if (err == ESP_OK) {
         dev->busNum = info->busNum;
@@ -65,7 +79,11 @@ void SpiClose(DevHandle handle)
     if (handle == NULL) return;
     EspSpiDevice *dev = (EspSpiDevice *)handle;
     if (dev->opened && dev->spiHandle) {
-        spi_bus_remove_device(dev->spiHandle);
+        SemaphoreHandle_t lock = adapter_mutex(&s_bus_lock);
+        xSemaphoreTake(lock, portMAX_DELAY);
+        if (spi_bus_remove_device(dev->spiHandle) != ESP_OK) { xSemaphoreGive(lock); return; }
+        if (--s_bus_users[dev->busNum - 2] == 0) spi_bus_free(dev->busNum == 2 ? SPI2_HOST : SPI3_HOST);
+        xSemaphoreGive(lock);
         HDF_LOGI("SPI%lu device closed", (unsigned long)dev->busNum);
     }
     free(dev);
@@ -80,7 +98,7 @@ int32_t SpiTransfer(DevHandle handle, struct SpiMsg *msgs, uint32_t count)
     EspSpiDevice *dev = (EspSpiDevice *)handle;
     for (uint32_t i = 0; i < count; i++) {
         struct SpiMsg *m = &msgs[i];
-        if (m->len == 0) continue;
+        if (!m->len || m->len > 4096 || (!m->wbuf && !m->rbuf)) return HDF_ERR_INVALID_PARAM;
 
         spi_transaction_t t;
         memset(&t, 0, sizeof(t));

@@ -12,10 +12,10 @@ extern "C" {
 
 #define EC_SUCCESS        0
 #define EC_FAILURE       -1
-#define EC_INVALID_PARAM -2
+#define EC_INVALID_PARAM -9
 
 #define MAX_KEY_LEN     32
-#define MAX_VALUE_LEN   1024
+#define MAX_VALUE_LEN   128
 
 int UtilsGetValue(const char *key, char *value, unsigned int len);
 int UtilsSetValue(const char *key, const char *value);

@@ -11,6 +11,7 @@
 #include "esp_http_server.h"
 #include "esp_log.h"
 #include "cJSON.h"
+#include "lab_http.h"
 
 #include "web_server.h"
 #include "csi_processor.h"
@@ -53,6 +54,8 @@ static cJSON *frame_to_json(void)
     cJSON_AddNumberToObject(root, "baseline", f.baseline);
     cJSON_AddNumberToObject(root, "score", f.presence_score);
     cJSON_AddBoolToObject(root, "present", f.present);
+    cJSON_AddBoolToObject(root, "calibrating", f.calibrating);
+    cJSON_AddBoolToObject(root, "stale", f.stale);
     cJSON_AddNumberToObject(root, "breath", f.breath_bpm);
 
     cJSON *amp = cJSON_CreateArray();
@@ -102,6 +105,7 @@ static esp_err_t ws_handler(httpd_req_t *req)
     }
 
     /* if client sent a command */
+    if (ws_pkt.type != HTTPD_WS_TYPE_TEXT || ws_pkt.len > 1024) return ESP_FAIL;
     if (ws_pkt.len > 0) {
         uint8_t *buf = calloc(1, ws_pkt.len + 1);
         if (!buf) return ESP_ERR_NO_MEM;
@@ -149,21 +153,7 @@ void web_server_broadcast_csi(void)
     cJSON_Delete(root);
     if (!out) return;
 
-    size_t clients = 8;
-    int fds[8];
-    if (httpd_get_client_list(s_server, &clients, fds) == ESP_OK) {
-        for (size_t i = 0; i < clients; i++) {
-            if (httpd_ws_get_fd_info(s_server, fds[i]) == HTTPD_WS_CLIENT_WEBSOCKET) {
-                httpd_ws_frame_t tx = {
-                    .payload = (uint8_t *)out,
-                    .len = strlen(out),
-                    .type = HTTPD_WS_TYPE_TEXT,
-                    .final = true,
-                };
-                httpd_ws_send_frame_async(s_server, fds[i], &tx);
-            }
-        }
-    }
+    lab_ws_broadcast(s_server, out);
     free(out);
 }
 
@@ -204,12 +194,4 @@ esp_err_t web_server_start(void)
 
     ESP_LOGI(TAG, "HTTP server listening on :80  (/, /ws, /api/status)");
     return ESP_OK;
-}
-
-void web_server_stop(void)
-{
-    if (s_server) {
-        httpd_stop(s_server);
-        s_server = NULL;
-    }
 }

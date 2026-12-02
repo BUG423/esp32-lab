@@ -1,0 +1,11 @@
+[Unit]
+Description=MeterLink health report every ten minutes
+
+[Timer]
+OnCalendar=*-*-* *:00/10:00
+AccuracySec=1s
+Persistent=true
+Unit=meterlink-health-report.service
+
+[Install]
+WantedBy=timers.target

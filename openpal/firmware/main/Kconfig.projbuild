@@ -21,6 +21,14 @@ menu "OpenPal Configuration"
             GPIO number of the PTT button (active low, internal pull-up).
             GPIO0 is intentionally avoided because it is a boot strap pin.
 
+    config OPENPAL_LED_ENABLE
+        bool "Enable status LED"
+        default y
+
+    config OPENPAL_SERVER_TOKEN
+        string "Device bearer token (same as PAL_DEVICE_TOKEN)"
+        default ""
+
     config OPENPAL_LED_GPIO
         int "Status LED GPIO"
         default 2
@@ -29,10 +37,12 @@ menu "OpenPal Configuration"
 
     config OPENPAL_INPUT_SAMPLE_RATE
         int "Microphone sample rate (Hz)"
+        range 8000 48000
         default 16000
 
     config OPENPAL_OUTPUT_SAMPLE_RATE
         int "Initial speaker sample rate (Hz)"
+        range 8000 48000
         default 24000
         help
             The server announces the real rate for every reply and the
@@ -54,6 +64,7 @@ menu "OpenPal Configuration"
 
         config OPENPAL_MIC_DIN_GPIO
             int "SD/DIN GPIO"
+            default 16 if IDF_TARGET_ESP32S3
             default 32
 
         choice OPENPAL_MIC_CHANNEL
@@ -79,14 +90,17 @@ menu "OpenPal Configuration"
     menu "MAX98357A speaker (I2S0 TX)"
         config OPENPAL_SPK_BCLK_GPIO
             int "BCLK GPIO"
+            default 17 if IDF_TARGET_ESP32S3
             default 26
 
         config OPENPAL_SPK_WS_GPIO
             int "LRC/WS GPIO"
+            default 18 if IDF_TARGET_ESP32S3
             default 25
 
         config OPENPAL_SPK_DOUT_GPIO
             int "DIN/DOUT GPIO"
+            default 21 if IDF_TARGET_ESP32S3
             default 22
 
         config OPENPAL_PLAYBACK_BUFFER_BYTES

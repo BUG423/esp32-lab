@@ -1,141 +1,25 @@
-# 💡 GlowLink
+# GlowLink — 半双工可见光文本链路
 
-**Two ordinary LEDs are enough to hold an encrypted call.** No WiFi, no Bluetooth, no radio — just light.
+两块 ESP32 以 LED 光信号交换文本；Wi-Fi 仅提供本机操作页面。默认 TX GPIO4 经限流电阻驱动 LED，RX GPIO34（ADC1）接光接收电路。两端各自电路共地，光路两端不需电连接。普通 LED 直接接 ADC 的信号可能很弱，接收器增益、方向和环境光必须现场验证。
 
-An LED is not only a light source: it is also a photodiode. GlowLink puts one LED on each of two ESP32 boards —
-one blinks, one "watches" — and data travels across the line of sight. The moment they align, the green light
-comes on and the text goes through.
+默认启动 `glowlink-XXXX` / `glowlink123` 配置 AP，地址 `192.168.4.1`。可设置 STA 网络，同时保留 AP；没有路由器仍能启动光学收发。默认关闭自动信标，先手动单向发送，避免两个节点同时发射。
 
-Inspired by [SecurePair](https://github.com/toggio/SecurePair) (Hackaday 2026-10-05),
-we added a **link oscilloscope visualization**, Chinese tutorial, and a lower barrier to reproduction.
+帧为 `AA AA AA | 长度 | 载荷 | XOR 校验`，50–2000 bit/s 可配置，默认 250。XOR 校验不是 CRC。重构使用 RMT 输出完整曼彻斯特帧，发送不会按字节相互穿插；接收保留连续位时序，超时有界，PHY 锁保护校准和收发，回调在锁外处理配对确认。网页读取采样快照，不会在发送中切换 ADC/PHY 模式。
 
-[中文文档](./README_zh.md) · [Architecture](./docs/architecture.md)
+配对保留现有演示级八字节重复 XOR 格式，**不提供机密性、身份认证或密码学安全性**。已配对节点拒绝不同密钥的覆盖，需要先手动解除配对；NVS/发送错误会传播。未配对节点仍可收明文。
 
----
+上板核对：先较低速率对准短距离光路，发送已知文本，观察 ADC 波形和误码；遮挡光路后应停止接收。依次验证反向发送、校准、配对/解除配对与重启恢复。接收采样仍是软件定时，2 kbit/s 和强环境光的可靠性尚待硬件测试；长帧发送期间 HTTP 请求可能等待发送结束。
 
-## ✨ Why it is fun
+## 配置、构建与验证
 
-| | |
-|---|---|
-| 🎥 **Camera-friendly** | LEDs blinking text is natural short-video material |
-| 💰 **Dirt cheap** | 1 LED + 1 resistor per node, BOM under ¥3 |
-| 🔒 **Has a story** | "Pair with light, exchange keys with light" — security narrative |
-| 📓 **No RF** | Immune to jamming, no spectrum used, directional |
-| 📊 **Visualizable** | Built-in oscilloscope panel — you can *see* the signal |
-
----
-
-## 🧰 Hardware (per node)
-
-| Part | Notes | Price |
-|---|---|---|
-| ESP32 DevKit | any | ¥15 |
-| LED | brighter is better (white / high-bright green) | ¥0.5 |
-| Resistor | 220Ω (TX current limit) | ¥0.1 |
-| (optional) second LED | dedicated RX, higher sensitivity | ¥0.5 |
-
-### Wiring
-
-```
-        ┌──────────────┐
-        │    ESP32     │
-        │              │
-   GPIO4├──[220Ω]──|>|──┐
-        │   (TX LED)    │
-        │               GND
-        │              │
-   GPIO34├────────|>|──┘
-        │   (RX LED, can share with TX)
-       GND
-```
-
-- **TX**: GPIO4 drives the LED through 220Ω
-- **RX**: GPIO34 (ADC1_CH6) reads the LED voltage directly
-- Place the two boards' LEDs **facing each other**, 2–20 cm apart
-
----
-
-## 🚀 Quick start
+在仓库根目录执行：
 
 ```bash
-cd firmware
-. ../../esp/esp-idf/export.sh
-idf.py set-target esp32
-idf.py menuconfig     # WiFi + TX/RX pins + baud rate + Sender/Receiver
-idf.py build flash monitor
+./build_all.sh glowlink --menuconfig
+./build_all.sh glowlink
+./build_all.sh glowlink --flash /dev/ttyUSB0
 ```
 
-Open `http://glowlink.local` → watch the oscilloscope → type a message → **💡 Send**
+使用 ESP-IDF v5.5.1，目标 ESP32。构建目录为 `firmware/build/esp32-default/`；其他配置需在所有命令中保持相同 `--profile`。本轮已做交叉编译，未连接实体设备；具体结果见 [重构核对记录](../docs/refactor-review-2026-10-15.md)。
 
-Set one board as **Sender** (auto beacon), the other as **Receiver**. Done when both hear each other.
-
----
-
-## 📡 Protocol
-
-```
-Manchester coding @ 250 bps (adjustable 50–2000)
-
-Frame:  0xAA 0xAA 0xAA | LEN | PAYLOAD[LEN] | XOR-CRC8
-```
-
-- **Manchester**: self-clocking, no DC component — ideal for optical channels
-- **Preamble 0xAA×3**: receiver synchronization
-- **CRC8 XOR**: minimal checksum; bad frames are dropped and counted
-
----
-
-## 📊 Link oscilloscope
-
-Real-time display of:
-- **Signal amplitude** (peak-to-peak)
-- **SNR**
-- **Link quality 0–100%**
-- **Error counter**
-- **Raw waveform** (green phosphor line — very photogenic)
-
-During a live demo, cast the oscilloscope to a big screen. LED blinks, waveform jumps — maximum effect.
-
----
-
-## 📁 Layout
-
-```
-glowlink/
-├── firmware/
-│   └── main/
-│       ├── optical.c     LED TX/RX + Manchester + scope sampling
-│       ├── protocol.c    frame sync + CRC + dispatch
-│       ├── web_server.c  / /api/stats /api/send /ws
-│       └── web/index.html  oscilloscope panel
-└── docs/
-```
-
----
-
-## 🗺️ Roadmap
-
-- [x] LED half-duplex TX/RX (Manchester)
-- [x] Frame protocol + CRC
-- [x] Web oscilloscope + message console
-- [x] **Optical pairing**: exchange a shared key via blink sequences
-- [x] **Encrypted messages** after pairing (demo-grade keystream XOR)
-- [ ] **Hybrid mode**: optical pairing + ESP-NOW bulk transfer (SecurePair idea)
-- [ ] Full duplex at once (two-color LED / two wavelengths)
-- [ ] Adaptive baud rate (speed up when the link is clean)
-- [ ] 3D-printed "alignment jig"
-
----
-
-## ⚠️ Notes
-
-- Strong ambient light (sunlight, direct lamps) will drown the signal — demo in a **dimmer** room
-- The same LED doing TX and RX is **half-duplex**: only one direction at a time
-- Higher baud rates demand better alignment / brightness
-- This is **demo-grade** optical comms, not an industrial optical module
-
----
-
-## License
-
-MIT
+许可保留原项目 [LICENSE](LICENSE)。

@@ -1,0 +1,38 @@
+[
+  {
+    "name": "manifest",
+    "url": "https://github.com/openharmony/manifest.git",
+    "checkout": "/tmp/meterlink-oh-manifest4.lvYmgO",
+    "commit": "0c132f96aaafd5c89edd4eaa77532caba86091ad"
+  },
+  {
+    "name": "acts",
+    "url": "https://github.com/openharmony/xts_acts.git",
+    "checkout": "/tmp/meterlink-oh-acts4.QO9l8k",
+    "commit": "c77464766736dd01da3db368e503983c03032073"
+  },
+  {
+    "name": "tools",
+    "url": "https://gitcode.com/openharmony/xts_tools.git",
+    "checkout": "/tmp/meterlink-oh-tools4-public.qIHZn8",
+    "commit": "da66a6093fe0f230bda16863e593d3b6090e4c60"
+  },
+  {
+    "name": "iot",
+    "url": "https://gitcode.com/openharmony/iothardware_peripheral.git",
+    "checkout": "/tmp/meterlink-oh-iot4.mK2Rz3",
+    "commit": "0f99eeccee730cdaedfa1f333881dae6f48c3a30"
+  },
+  {
+    "name": "esp",
+    "url": "https://gitcode.com/openharmony/device_soc_esp.git",
+    "checkout": "/tmp/meterlink-oh-esp4.UhPyWC",
+    "commit": "85f7680fa5e9e13f219682ec43be4593c3058b38"
+  },
+  {
+    "name": "dsoftbus",
+    "url": "https://gitcode.com/power-iot/communication_dsoftbus.git",
+    "checkout": "/tmp/meterlink-phm-dsoftbus.1hI1sD",
+    "commit": "a3855f9d992cf7519279409fd622d337588847d5"
+  }
+]

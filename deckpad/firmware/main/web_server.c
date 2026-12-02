@@ -8,6 +8,7 @@
 #include "esp_http_server.h"
 #include "esp_log.h"
 #include "cJSON.h"
+#include "lab_http.h"
 
 #include "macros.h"
 #include "bt_hid.h"
@@ -71,78 +72,94 @@ static esp_err_t api_macros(httpd_req_t *req)
     return send_json(req, root);
 }
 
+static bool json_index(cJSON *root, const char *key, int max, int *out)
+{
+    cJSON *value = cJSON_GetObjectItemCaseSensitive(root, key);
+    if (!cJSON_IsNumber(value) || value->valuedouble != value->valueint ||
+        value->valueint < 0 || value->valueint >= max) return false;
+    *out = value->valueint;
+    return true;
+}
+
 static esp_err_t api_layer(httpd_req_t *req)
 {
-    char buf[64];
-    int n = httpd_req_recv(req, buf, sizeof(buf) - 1);
-    if (n > 0) {
-        buf[n] = 0;
-        cJSON *j = cJSON_Parse(buf);
-        if (j) {
-            cJSON *L = cJSON_GetObjectItem(j, "layer");
-            if (L && cJSON_IsNumber(L)) macros_set_layer(L->valueint);
-            cJSON_Delete(j);
-        }
-    }
-    cJSON *root = cJSON_CreateObject();
-    cJSON_AddBoolToObject(root, "ok", true);
+    cJSON *root = lab_http_read_json(req, 64);
+    if (!root) return ESP_FAIL;
+    int layer;
+    bool valid = json_index(root, "layer", MACRO_LAYERS, &layer);
+    cJSON_Delete(root);
+    if (!valid) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "invalid layer");
+    esp_err_t result = macros_set_layer(layer);
+    root = cJSON_CreateObject();
+    cJSON_AddBoolToObject(root, "ok", result == ESP_OK);
     cJSON_AddNumberToObject(root, "layer", macros_get_layer());
-    return send_json(req, root);
+    return lab_http_send_json(req, root);
 }
 
 static esp_err_t api_run(httpd_req_t *req)
 {
-    char buf[128];
-    int n = httpd_req_recv(req, buf, sizeof(buf) - 1);
-    if (n <= 0) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "body");
-    buf[n] = 0;
-    cJSON *j = cJSON_Parse(buf);
-    int idx = 0;
-    if (j) {
-        cJSON *i = cJSON_GetObjectItem(j, "idx");
-        if (i && cJSON_IsNumber(i)) idx = i->valueint;
-        cJSON_Delete(j);
-    }
+    cJSON *root = lab_http_read_json(req, 64);
+    if (!root) return ESP_FAIL;
+    int idx = -1;
+    bool valid = json_index(root, "idx", MACRO_SLOTS, &idx);
+    cJSON_Delete(root);
+    if (!valid) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "invalid macro index");
     esp_err_t err = macros_run(idx);
-    cJSON *root = cJSON_CreateObject();
+    root = cJSON_CreateObject();
     cJSON_AddBoolToObject(root, "ok", err == ESP_OK);
-    return send_json(req, root);
+    if (err != ESP_OK) cJSON_AddStringToObject(root, "error", esp_err_to_name(err));
+    return lab_http_send_json(req, root);
 }
 
 static esp_err_t api_set(httpd_req_t *req)
 {
-    char buf[512];
-    int n = httpd_req_recv(req, buf, sizeof(buf) - 1);
-    if (n <= 0) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "body");
-    buf[n] = 0;
-    cJSON *j = cJSON_Parse(buf);
-    if (!j) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "json");
-
-    macro_t m = {0};
-    int idx = 0;
-    cJSON *t;
-    if ((t = cJSON_GetObjectItem(j, "idx")) && cJSON_IsNumber(t)) idx = t->valueint;
-    if ((t = cJSON_GetObjectItem(j, "name")) && cJSON_IsString(t))
-        strlcpy(m.name, t->valuestring, sizeof(m.name));
-    if ((t = cJSON_GetObjectItem(j, "modifier")) && cJSON_IsNumber(t))
-        m.modifier = (uint8_t)t->valueint;
-    if ((t = cJSON_GetObjectItem(j, "consumer")) && cJSON_IsNumber(t))
-        m.consumer = (uint16_t)t->valueint;
-    if ((t = cJSON_GetObjectItem(j, "text")) && cJSON_IsString(t))
-        strlcpy(m.text, t->valuestring, sizeof(m.text));
-    if ((t = cJSON_GetObjectItem(j, "keys")) && cJSON_IsArray(t)) {
-        int c = cJSON_GetArraySize(t);
-        for (int i = 0; i < c && i < MACRO_KEYS_MAX; i++) {
-            cJSON *k = cJSON_GetArrayItem(t, i);
-            if (k && cJSON_IsNumber(k)) m.keys[m.nkeys++] = (uint8_t)k->valueint;
+    cJSON *root = lab_http_read_json(req, 1024);
+    if (!root) return ESP_FAIL;
+    macro_t macro = {0};
+    int idx = -1, number = 0;
+    bool valid = json_index(root, "idx", MACRO_SLOTS, &idx);
+    cJSON *name = cJSON_GetObjectItemCaseSensitive(root, "name");
+    cJSON *text = cJSON_GetObjectItemCaseSensitive(root, "text");
+    cJSON *keys = cJSON_GetObjectItemCaseSensitive(root, "keys");
+    valid = valid && cJSON_IsString(name) && strlen(name->valuestring) < sizeof(macro.name);
+    if (valid) strlcpy(macro.name, name->valuestring, sizeof(macro.name));
+    if (text) {
+        valid = valid && cJSON_IsString(text) && strlen(text->valuestring) < sizeof(macro.text);
+        if (valid) {
+            strlcpy(macro.text, text->valuestring, sizeof(macro.text));
+            /* HID text uses a US ASCII keyboard layout. */
+            for (const unsigned char *p = (void *)macro.text; *p; ++p)
+                if (*p > 126 || (*p < 32 && *p != 9 && *p != 10)) valid = false;
         }
     }
-    cJSON_Delete(j);
-    macros_set(idx, &m);
-
-    cJSON *root = cJSON_CreateObject();
-    cJSON_AddBoolToObject(root, "ok", true);
-    return send_json(req, root);
+    if (cJSON_GetObjectItemCaseSensitive(root, "modifier")) {
+        bool ok = json_index(root, "modifier", 256, &number);
+        valid = valid && ok;
+        if (ok) macro.modifier = number;
+    }
+    if (cJSON_GetObjectItemCaseSensitive(root, "consumer")) {
+        bool ok = json_index(root, "consumer", 0x23D, &number);
+        valid = valid && ok;
+        if (ok) macro.consumer = number;
+    }
+    if (keys) {
+        valid = valid && cJSON_IsArray(keys) && cJSON_GetArraySize(keys) <= 6;
+        if (valid) {
+            cJSON *key;
+            cJSON_ArrayForEach(key, keys) {
+                if (!cJSON_IsNumber(key) || key->valuedouble != key->valueint ||
+                    key->valueint < 0 || key->valueint > 0x65) { valid = false; break; }
+                macro.keys[macro.nkeys++] = key->valueint;
+            }
+        }
+    }
+    cJSON_Delete(root);
+    if (!valid) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "invalid macro fields");
+    esp_err_t err = macros_set(idx, &macro);
+    root = cJSON_CreateObject();
+    cJSON_AddBoolToObject(root, "ok", err == ESP_OK);
+    if (err != ESP_OK) cJSON_AddStringToObject(root, "error", esp_err_to_name(err));
+    return lab_http_send_json(req, root);
 }
 
 esp_err_t web_server_start(void)

@@ -35,7 +35,7 @@ esp_err_t macros_init(void);
 
 /** Current layer (0..MACRO_LAYERS-1). */
 int  macros_get_layer(void);
-void macros_set_layer(int layer);
+esp_err_t macros_set_layer(int layer);
 /** Next layer, wrapping. Returns the new layer. */
 int  macros_cycle_layer(void);
 

@@ -21,6 +21,8 @@ typedef struct {
 
 static GpioIrqEntry s_irqEntries[MAX_GPIO_PINS];
 static bool s_isrServiceInstalled = false;
+static uint16_t s_direction[MAX_GPIO_PINS];
+static bool s_configured[MAX_GPIO_PINS];
 
 static void IRAM_ATTR EspGpioIsrHandler(void *arg)
 {
@@ -32,36 +34,38 @@ static void IRAM_ATTR EspGpioIsrHandler(void *arg)
 
 int32_t GpioSetDir(uint16_t gpio, uint16_t dir)
 {
-    if (gpio >= GPIO_NUM_MAX) {
+    if (!GPIO_IS_VALID_GPIO(gpio)) {
         return HDF_ERR_INVALID_PARAM;
     }
+    if (dir != GPIO_DIR_IN && dir != GPIO_DIR_OUT) return HDF_ERR_INVALID_PARAM;
     gpio_mode_t mode = (dir == GPIO_DIR_OUT) ? GPIO_MODE_OUTPUT : GPIO_MODE_INPUT;
     esp_err_t err = gpio_set_direction((gpio_num_t)gpio, mode);
+    if (err == ESP_OK) { s_direction[gpio] = dir; s_configured[gpio] = true; }
     return (err == ESP_OK) ? HDF_SUCCESS : HDF_FAILURE;
 }
 
 int32_t GpioGetDir(uint16_t gpio, uint16_t *dir)
 {
-    if (gpio >= GPIO_NUM_MAX || dir == NULL) {
+    if (!GPIO_IS_VALID_GPIO(gpio) || dir == NULL || !s_configured[gpio]) {
         return HDF_ERR_INVALID_PARAM;
     }
-    /* ESP32 doesn't have direct direction read, default output check */
-    *dir = GPIO_DIR_OUT;
+    *dir = s_direction[gpio];
     return HDF_SUCCESS;
 }
 
 int32_t GpioWrite(uint16_t gpio, uint16_t val)
 {
-    if (gpio >= GPIO_NUM_MAX) {
+    if (!GPIO_IS_VALID_GPIO(gpio)) {
         return HDF_ERR_INVALID_PARAM;
     }
+    if (val > 1 || !GPIO_IS_VALID_OUTPUT_GPIO(gpio)) return HDF_ERR_INVALID_PARAM;
     esp_err_t err = gpio_set_level((gpio_num_t)gpio, (uint32_t)val);
     return (err == ESP_OK) ? HDF_SUCCESS : HDF_FAILURE;
 }
 
 int32_t GpioRead(uint16_t gpio, uint16_t *val)
 {
-    if (gpio >= GPIO_NUM_MAX || val == NULL) {
+    if (!GPIO_IS_VALID_GPIO(gpio) || val == NULL) {
         return HDF_ERR_INVALID_PARAM;
     }
     *val = (uint16_t)gpio_get_level((gpio_num_t)gpio);
@@ -75,7 +79,8 @@ int32_t GpioSetIrq(uint16_t gpio, uint16_t mode, GpioIrqFunc func, void *arg)
     }
 
     if (!s_isrServiceInstalled) {
-        gpio_install_isr_service(0);
+        esp_err_t result = gpio_install_isr_service(0);
+        if (result != ESP_OK && result != ESP_ERR_INVALID_STATE) return HDF_FAILURE;
         s_isrServiceInstalled = true;
     }
 
@@ -84,15 +89,17 @@ int32_t GpioSetIrq(uint16_t gpio, uint16_t mode, GpioIrqFunc func, void *arg)
         case GPIO_INT_RISING:  intType = GPIO_INTR_POSEDGE; break;
         case GPIO_INT_FALLING: intType = GPIO_INTR_NEGEDGE; break;
         case GPIO_INT_BOTH:    intType = GPIO_INTR_ANYEDGE; break;
-        default: break;
+        default: return HDF_ERR_INVALID_PARAM;
     }
 
-    gpio_set_intr_type((gpio_num_t)gpio, intType);
+    if (s_irqEntries[gpio].isrRegistered) return HDF_FAILURE;
+    if (gpio_set_intr_type((gpio_num_t)gpio, intType) != ESP_OK) return HDF_FAILURE;
     s_irqEntries[gpio].func = func;
     s_irqEntries[gpio].arg = arg;
+    if (gpio_isr_handler_add((gpio_num_t)gpio, EspGpioIsrHandler, (void *)(uintptr_t)gpio) != ESP_OK) {
+        s_irqEntries[gpio].func = NULL; return HDF_FAILURE;
+    }
     s_irqEntries[gpio].isrRegistered = true;
-
-    gpio_isr_handler_add((gpio_num_t)gpio, EspGpioIsrHandler, (void *)(uintptr_t)gpio);
     return HDF_SUCCESS;
 }
 
@@ -112,20 +119,18 @@ int32_t GpioUnsetIrq(uint16_t gpio)
 
 int32_t GpioEnableIrq(uint16_t gpio)
 {
-    if (gpio >= GPIO_NUM_MAX) {
+    if (!GPIO_IS_VALID_GPIO(gpio)) {
         return HDF_ERR_INVALID_PARAM;
     }
-    gpio_intr_enable((gpio_num_t)gpio);
-    return HDF_SUCCESS;
+    return gpio_intr_enable((gpio_num_t)gpio) == ESP_OK ? HDF_SUCCESS : HDF_FAILURE;
 }
 
 int32_t GpioDisableIrq(uint16_t gpio)
 {
-    if (gpio >= GPIO_NUM_MAX) {
+    if (!GPIO_IS_VALID_GPIO(gpio)) {
         return HDF_ERR_INVALID_PARAM;
     }
-    gpio_intr_disable((gpio_num_t)gpio);
-    return HDF_SUCCESS;
+    return gpio_intr_disable((gpio_num_t)gpio) == ESP_OK ? HDF_SUCCESS : HDF_FAILURE;
 }
 
 static int32_t HdfGpioDriverInit(struct HdfDeviceObject *deviceObject)

@@ -2,11 +2,15 @@ menu "GlowLink Configuration"
 
     config GLOWLINK_WIFI_SSID
         string "WiFi SSID"
-        default "your-ssid"
+        default ""
 
     config GLOWLINK_WIFI_PASSWORD
         string "WiFi Password"
-        default "your-password"
+        default ""
+
+    config GLOWLINK_AP_PASSWORD
+        string "Configuration AP password (empty = open)"
+        default "glowlink123"
 
     config GLOWLINK_HOSTNAME
         string "mDNS hostname"
@@ -34,7 +38,7 @@ menu "GlowLink Configuration"
 
     config GLOWLINK_IS_SENDER
         bool "This node is the default sender (beacon)"
-        default y
+        default n
         help
             Sender beacons periodically; receiver listens. Can be toggled
             from the web panel at runtime.

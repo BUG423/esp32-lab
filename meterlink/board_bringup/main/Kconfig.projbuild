@@ -1,0 +1,13 @@
+menu "Board bring-up diagnostics"
+    config BRINGUP_NETWORK_SENSOR
+        bool "RAM-provisioned Wi-Fi/MQTT and read-only UART1 sensor diagnostics"
+        default n
+    config BRINGUP_UART485
+        bool "UART1 indicator test: ESP TX20 -> module RXD; ESP RX19 <- module TXD"
+        default n
+        depends on !BRINGUP_NETWORK_SENSOR
+        help
+            Requires UART0 console through CH340/CP210x. GPIO19/20 are released
+            from native USB. Assumes an automatic-direction TTL/RS485 module;
+            no DE/RE pin is driven. Sends read-only Modbus requests in bursts.
+endmenu

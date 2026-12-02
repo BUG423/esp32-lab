@@ -28,7 +28,7 @@ void web_server_broadcast_csi(void);
 /**
  * @brief Stop the web server.
  */
-void web_server_stop(void);
+/* Dashboard runs for the firmware lifetime. */
 
 #ifdef __cplusplus
 }

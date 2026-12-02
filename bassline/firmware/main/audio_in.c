@@ -85,7 +85,7 @@ esp_err_t audio_in_init(void)
 
 esp_err_t audio_in_read(float *out, int n)
 {
-    if (n > (int)(sizeof(s_i2s_buf) / sizeof(s_i2s_buf[0]))) {
+    if (!out || n <= 0 || n > (int)(sizeof(s_i2s_buf) / sizeof(s_i2s_buf[0]))) {
         return ESP_ERR_INVALID_SIZE;
     }
     size_t need = (size_t)n * sizeof(int32_t);
@@ -94,13 +94,13 @@ esp_err_t audio_in_read(float *out, int n)
 
     while (got < need) {
         size_t bytes_read = 0;
-        esp_err_t err = i2s_channel_read(s_rx, p + got, need - got, &bytes_read, pdMS_TO_TICKS(2000));
+        esp_err_t err = i2s_channel_read(s_rx, p + got, need - got, &bytes_read, 2000);
         if (err != ESP_OK) {
             ESP_LOGE(TAG, "i2s read failed: %s", esp_err_to_name(err));
             return err;
         }
         if (bytes_read == 0) {
-            continue;
+            return ESP_ERR_TIMEOUT;
         }
         got += bytes_read;
     }
@@ -133,6 +133,8 @@ esp_err_t audio_in_init(void)
         return err;
     }
 
+    if (unit != ADC_UNIT_1) return ESP_ERR_INVALID_ARG; /* ADC2 conflicts with Wi-Fi */
+
     adc_oneshot_chan_cfg_t chan_cfg = {
         .atten = ADC_ATTEN_DB_12,
         .bitwidth = ADC_BITWIDTH_DEFAULT,
@@ -163,6 +165,7 @@ esp_err_t audio_in_init(void)
 
 esp_err_t audio_in_read(float *out, int n)
 {
+    if (!out || n <= 0) return ESP_ERR_INVALID_ARG;
     adc_unit_t unit = ADC_UNIT_1;
     adc_channel_t chan = ADC_CHANNEL_0;
     adc_oneshot_io_to_channel(CONFIG_BASSLINE_ADC_GPIO, &unit, &chan);
@@ -201,9 +204,8 @@ esp_err_t audio_in_read(float *out, int n)
         int64_t now = esp_timer_get_time();
         if (next > now) {
             int64_t wait = next - now;
-            if (wait > 1000) {
-                vTaskDelay(pdMS_TO_TICKS(wait / 1000));
-            }
+            if (wait > 2000) vTaskDelay(pdMS_TO_TICKS((wait - 1000) / 1000));
+            while (esp_timer_get_time() < next) { }
         } else {
             next = now;
         }

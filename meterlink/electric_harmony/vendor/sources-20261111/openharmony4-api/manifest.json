@@ -1,0 +1,61 @@
+{
+  "release": "OpenHarmony-v4.0-Release",
+  "files": [
+    {
+      "repository": "acts",
+      "commit": "c77464766736dd01da3db368e503983c03032073",
+      "upstream_path": "iothardware_lite/peripheral_hal/src/iot_uart_test.c",
+      "local_path": "acts/iot_uart_test.c",
+      "sha256": "2688f19227eca4662639f6ec585e7fba8f7f8566451b2ffcc729dcda5367e07d",
+      "bytes": 3571
+    },
+    {
+      "repository": "acts",
+      "commit": "c77464766736dd01da3db368e503983c03032073",
+      "upstream_path": "iothardware_lite/peripheral_hal/src/iot_gpio_test.c",
+      "local_path": "acts/iot_gpio_test.c",
+      "sha256": "b23db14080fbc79eff913288bece086cc1a95f10d7698857a9aeb2a105a6cd4b",
+      "bytes": 5316
+    },
+    {
+      "repository": "acts",
+      "commit": "c77464766736dd01da3db368e503983c03032073",
+      "upstream_path": "LICENSE",
+      "local_path": "licenses/acts-LICENSE",
+      "sha256": "9264a6b3c134511ccfcae48ed3808320688ae6933ec4fc547476a005095fc1ef",
+      "bytes": 10349
+    },
+    {
+      "repository": "iot",
+      "commit": "0f99eeccee730cdaedfa1f333881dae6f48c3a30",
+      "upstream_path": "interfaces/inner_api/iot_uart.h",
+      "local_path": "iot/include/iot_uart.h",
+      "sha256": "64e1cd1d3ed6534a5c589e600a6ddff50d755419836d9a8df4fd317b55b4e075",
+      "bytes": 5803
+    },
+    {
+      "repository": "iot",
+      "commit": "0f99eeccee730cdaedfa1f333881dae6f48c3a30",
+      "upstream_path": "interfaces/inner_api/iot_gpio.h",
+      "local_path": "iot/include/iot_gpio.h",
+      "sha256": "45630916e01ff65b7cae9a5479dc7cfd9d1cf863f68b543c275bfc0faedc235a",
+      "bytes": 7636
+    },
+    {
+      "repository": "iot",
+      "commit": "0f99eeccee730cdaedfa1f333881dae6f48c3a30",
+      "upstream_path": "interfaces/inner_api/iot_errno.h",
+      "local_path": "iot/include/iot_errno.h",
+      "sha256": "cba47f9fd626b0de6ab5ed259185e69626c7717db93adeba92b494cc3db17f94",
+      "bytes": 1294
+    },
+    {
+      "repository": "iot",
+      "commit": "0f99eeccee730cdaedfa1f333881dae6f48c3a30",
+      "upstream_path": "LICENSE",
+      "local_path": "licenses/iot-LICENSE",
+      "sha256": "9264a6b3c134511ccfcae48ed3808320688ae6933ec4fc547476a005095fc1ef",
+      "bytes": 10349
+    }
+  ]
+}

@@ -9,6 +9,7 @@
 #include "esp_http_server.h"
 #include "esp_log.h"
 #include "cJSON.h"
+#include "lab_http.h"
 
 #include "optical.h"
 #include "protocol.h"
@@ -102,21 +103,16 @@ static esp_err_t api_stats(httpd_req_t *req)
 
 static esp_err_t api_send(httpd_req_t *req)
 {
-    char buf[256];
-    int n = httpd_req_recv(req, buf, sizeof(buf) - 1);
-    if (n <= 0) return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "body");
-    buf[n] = 0;
-
-    cJSON *j = cJSON_Parse(buf);
-    const char *text = "";
-    if (j) {
-        cJSON *t = cJSON_GetObjectItem(j, "text");
-        if (t && cJSON_IsString(t)) text = t->valuestring;
+    cJSON *j = lab_http_read_json(req, 1024);
+    if (!j) return ESP_FAIL;
+    cJSON *value = cJSON_GetObjectItemCaseSensitive(j, "text");
+    if (!cJSON_IsString(value) || !value->valuestring[0]) {
+        cJSON_Delete(j);
+        return httpd_resp_send_err(req, HTTPD_400_BAD_REQUEST, "text required");
     }
-
-    web_log_msg("TX", text);
-    int sent = protocol_send_text(text);
-    if (j) cJSON_Delete(j);
+    int sent = protocol_send_text(value->valuestring);
+    if (sent > 0) web_log_msg("TX", value->valuestring);
+    cJSON_Delete(j);
 
     cJSON *root = cJSON_CreateObject();
     cJSON_AddBoolToObject(root, "ok", sent > 0);
@@ -156,11 +152,12 @@ static esp_err_t ws_hdl(httpd_req_t *req)
     if (err != ESP_OK) return err;
     if (f.type == HTTPD_WS_TYPE_CLOSE) return ESP_OK;
 
+    if (f.type != HTTPD_WS_TYPE_TEXT || f.len > 1024) return ESP_FAIL;
     if (f.len > 0) {
         uint8_t *b = calloc(1, f.len + 1);
         if (!b) return ESP_ERR_NO_MEM;
         f.payload = b;
-        httpd_ws_recv_frame(req, &f, f.len);
+        if (httpd_ws_recv_frame(req, &f, f.len) != ESP_OK) { free(b); return ESP_FAIL; }
         cJSON *j = cJSON_Parse((char *)b);
         if (j) {
             cJSON *cmd = cJSON_GetObjectItem(j, "cmd");
@@ -200,17 +197,7 @@ static void broadcast_task(void *arg)
         char *out = cJSON_PrintUnformatted(root);
         cJSON_Delete(root);
         if (out) {
-            size_t n = 8;
-            int fds[8];
-            if (httpd_get_client_list(s_srv, &n, fds) == ESP_OK) {
-                for (size_t i = 0; i < n; i++) {
-                    if (httpd_ws_get_fd_info(s_srv, fds[i]) == HTTPD_WS_CLIENT_WEBSOCKET) {
-                        httpd_ws_frame_t tx = {.payload = (uint8_t *)out, .len = strlen(out),
-                                               .type = HTTPD_WS_TYPE_TEXT, .final = true};
-                        httpd_ws_send_frame_async(s_srv, fds[i], &tx);
-                    }
-                }
-            }
+            lab_ws_broadcast(s_srv, out);
             free(out);
         }
         vTaskDelay(pdMS_TO_TICKS(100));
@@ -240,7 +227,7 @@ esp_err_t web_server_start(void)
     httpd_register_uri_handler(s_srv, &unpair);
     httpd_register_uri_handler(s_srv, &ws);
 
-    xTaskCreate(broadcast_task, "ws_bcast", 4096, NULL, 5, NULL);
+    if (xTaskCreate(broadcast_task, "ws_bcast", 6144, NULL, 4, NULL) != pdPASS) return ESP_ERR_NO_MEM;
     ESP_LOGI(TAG, "dashboard on http://%s/", wifi_manager_get_ip());
     return ESP_OK;
 }

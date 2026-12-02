@@ -6,6 +6,8 @@
  *   long press  (>= 800 ms) -> play
  */
 #include "button.h"
+#include "lab_button.h"
+#include "esp_timer.h"
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -24,41 +26,14 @@ static const char *TAG = "button";
 static void button_task(void *arg)
 {
     (void)arg;
-    bool pressed = false;
-    int press_ms = 0;
-    int debounce_ms = 0;
-
+    lab_button_t button = {0};
     while (true) {
+        uint64_t now = esp_timer_get_time() / 1000;
+        int edge = lab_button_update(&button,
+            gpio_get_level(CONFIG_BYTEPET_BUTTON_GPIO) == 0, now, BUTTON_DEBOUNCE_MS);
+        if (edge == -1) pet_do_action(now - button.pressed_ms >= BUTTON_LONG_MS ?
+            PET_ACTION_PLAY : PET_ACTION_FEED);
         vTaskDelay(pdMS_TO_TICKS(BUTTON_POLL_MS));
-        int level = gpio_get_level(CONFIG_BYTEPET_BUTTON_GPIO);
-
-        if (level == 0) {
-            /* pressed (active-low) */
-            if (!pressed) {
-                pressed = true;
-                press_ms = 0;
-                debounce_ms = 0;
-            } else {
-                press_ms += BUTTON_POLL_MS;
-            }
-        } else {
-            /* released */
-            if (pressed) {
-                debounce_ms += BUTTON_POLL_MS;
-                if (debounce_ms >= BUTTON_DEBOUNCE_MS) {
-                    if (press_ms >= BUTTON_LONG_MS) {
-                        ESP_LOGI(TAG, "long press -> play");
-                        pet_do_action(PET_ACTION_PLAY);
-                    } else if (press_ms > 0) {
-                        ESP_LOGI(TAG, "short press -> feed");
-                        pet_do_action(PET_ACTION_FEED);
-                    }
-                    pressed = false;
-                    press_ms = 0;
-                    debounce_ms = 0;
-                }
-            }
-        }
     }
 }
 

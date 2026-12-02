@@ -1,0 +1,24 @@
+{
+  "checked_at_utc": "2026-11-06T14:20:46Z",
+  "url": "https://nwsyy.csg.cn/product/dhwl/index.html",
+  "retrieval": {
+    "method": "curl with Mozilla user agent",
+    "http_status": 200,
+    "content_type": "text/html; charset=utf-8",
+    "content_length": 46229,
+    "last_modified": "Mon, 17 Nov 2025 08:27:02 GMT",
+    "etag": "691adc56-b495"
+  },
+  "public_download_links": [
+    {
+      "label": "适配指南",
+      "url": "https://nwsyy.csg.cn/product/dhwl/202503/P020250428344382771863.pdf"
+    },
+    {
+      "label": "各阶段完成情况",
+      "url": "https://nwsyy.csg.cn/product/dhwl/202503/P020251024541809824695.pdf"
+    }
+  ],
+  "sdk_or_xts_link_found": false,
+  "interpretation": "公开页面核查；没有据此推断官方 SDK 不存在，只记录本次匿名公开入口未提供下载链接。"
+}

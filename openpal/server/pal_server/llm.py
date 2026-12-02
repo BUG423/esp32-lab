@@ -36,8 +36,11 @@ async def _chat_openai(messages: list[dict], system: str) -> str:
         "temperature": settings.llm_temperature,
         "max_tokens": settings.llm_max_tokens,
         "messages": [{"role": "system", "content": system}, *messages],
-        "tools": tools_mod.openai_tool_schemas(),
     }
+
+    schemas = tools_mod.openai_tool_schemas()
+    if schemas:
+        payload["tools"] = schemas
 
     try:
         async with httpx.AsyncClient(timeout=settings.llm_timeout_seconds) as client:
@@ -106,7 +109,7 @@ async def _chat_toy(messages: list[dict], system: str) -> str:
             break
 
     # try a tool first
-    tool_hit = await tools_mod.toy_try_tool(last)
+    tool_hit = await tools_mod.toy_try_tool(last) if settings.enable_tools else None
     if tool_hit:
         name = tool_hit["tool"]
         result = tool_hit["result"]

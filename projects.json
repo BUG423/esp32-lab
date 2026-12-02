@@ -1,0 +1,12 @@
+{
+  "esp-csi-radar": {"kind":"idf", "targets":["esp32"], "hardware":"ESP32 Wi-Fi CSI radio", "purpose":"Room motion/presence experiments"},
+  "openpal": {"kind":"idf", "targets":["esp32","esp32s3"], "hardware":"INMP441 + MAX98357A + PTT button", "purpose":"Modular physical voice terminal and XiaoZhi-compatible server"},
+  "glowlink": {"kind":"idf", "targets":["esp32"], "hardware":"LED transmitter + ADC optical receiver (two nodes)", "purpose":"Half-duplex visible-light messages"},
+  "airchat": {"kind":"idf", "targets":["esp32"], "hardware":"ESP-NOW radios (two nodes)", "purpose":"Single-hop off-grid text messages"},
+  "bassline": {"kind":"idf", "targets":["esp32"], "hardware":"I2S/ADC microphone + WS2812 strip", "purpose":"Audio spectrum light controller"},
+  "bytepet": {"kind":"idf", "targets":["esp32"], "hardware":"Physical button + optional SSD1306 I2C display", "purpose":"Persistent desktop pet"},
+  "deckpad": {"kind":"idf", "targets":["esp32"], "hardware":"Physical keys + BLE HID radio", "purpose":"Layered keyboard/media macros"},
+  "iceclock": {"kind":"idf", "targets":["esp32s3"], "hardware":"HUB75 matrix + optional DS3231", "purpose":"Offline-capable network clock"},
+  "openharmony-certification": {"kind":"idf", "targets":["esp32"], "hardware":"ESP32 UART + GPIO/I2C/SPI peripherals", "purpose":"Experimental compatibility adapters; no certification claim"},
+  "firmware-expansion-board": {"kind":"micropython", "targets":["esp32"], "hardware":"TXD sensor/servo/OLED expansion board", "purpose":"MicroPython hardware helper overlay"}
+}

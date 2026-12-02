@@ -1,0 +1,22 @@
+[Unit]
+Description=MeterLink periodic receive-only health report
+After=meterlink-collector.service
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+WorkingDirectory=/root/workspace/meterlink-cloud
+ExecStart=/root/workspace/meterlink-cloud/.venv/bin/python /root/workspace/meterlink-cloud/health_report.py --device ml-84c7bb54b108
+TimeoutStartSec=45
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/root/workspace/meterlink-cloud/data/reports
+RestrictAddressFamilies=AF_UNIX
+MemoryMax=128M
+TasksMax=16
+StandardOutput=journal
+StandardError=journal

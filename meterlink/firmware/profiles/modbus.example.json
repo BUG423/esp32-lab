@@ -1,0 +1,15 @@
+{
+  "enabled": false,
+  "meter_id": "replace-with-meter-id",
+  "revision": "example-modbus-1",
+  "interface": "rs485",
+  "protocol": "modbus_rtu",
+  "slave": 1,
+  "uart": {"baud": 9600, "parity": "E", "stop_bits": 1},
+  "timeout_ms": 1500,
+  "retries": 1,
+  "wake_bytes": 0,
+  "points": [
+    {"name": "example_registers", "function": 3, "register": 0, "quantity": 2, "encoding": "uint_be", "value_offset": 0, "value_bytes": 4, "scale": -2, "unit": "kWh"}
+  ]
+}

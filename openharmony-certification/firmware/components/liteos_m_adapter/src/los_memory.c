@@ -9,8 +9,7 @@
 
 VOID *LOS_MemAlloc(VOID *pPool, UINT32 size)
 {
-    (void)pPool;
-    if (size == 0) {
+    if (pPool != NULL || size == 0) {
         return NULL;
     }
     return heap_caps_malloc(size, MALLOC_CAP_8BIT | MALLOC_CAP_INTERNAL);
@@ -18,8 +17,7 @@ VOID *LOS_MemAlloc(VOID *pPool, UINT32 size)
 
 UINT32 LOS_MemFree(VOID *pPool, VOID *pMem)
 {
-    (void)pPool;
-    if (pMem == NULL) {
+    if (pPool != NULL || pMem == NULL) {
         return LOS_NOK;
     }
     free(pMem);
@@ -30,14 +28,13 @@ UINT32 LOS_MemPoolInit(VOID *pPool, UINT32 size)
 {
     (void)pPool;
     (void)size;
-    /* ESP-IDF heap allocator is globally available */
-    return LOS_OK;
+    /* Private memory pools are unsupported; use NULL for the global heap. */
+    return LOS_NOK;
 }
 
 VOID *LOS_MemAllocAlign(VOID *pPool, UINT32 size, UINT32 boundary)
 {
-    (void)pPool;
-    if (size == 0 || boundary == 0) {
+    if (pPool != NULL || size == 0 || boundary < sizeof(void *) || (boundary & (boundary - 1))) {
         return NULL;
     }
     return heap_caps_aligned_alloc(boundary, size, MALLOC_CAP_8BIT | MALLOC_CAP_INTERNAL);

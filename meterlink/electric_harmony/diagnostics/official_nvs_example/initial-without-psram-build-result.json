@@ -1,0 +1,9 @@
+{
+  "command": "source /home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/export.sh && idf.py -B build build",
+  "cwd": "/home/zss/workspace/repo_governance_work/repos/esp32-lab/meterlink/electric_harmony/diagnostics/official_nvs_example",
+  "started_at": "2026-11-04T03:11:32.744958+00:00",
+  "finished_at": "2026-11-04T03:11:57.529898+00:00",
+  "exit_code": 0,
+  "log": "build.log",
+  "hardware_accessed": false
+}

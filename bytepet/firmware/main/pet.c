@@ -20,7 +20,7 @@ static const char *TAG = "pet";
 
 /* ---- tuning (seconds of virtual time per unit) ---- */
 #define PET_TICK_PERIOD_MS      CONFIG_BYTEPET_TICK_PERIOD_MS
-#define PET_TICKS_PER_MINUTE    (60000 / PET_TICK_PERIOD_MS)
+#define PET_TICKS_PER_MINUTE    1 /* persisted tick counts elapsed minutes */
 
 /* stage boundaries in minutes */
 #define PET_MINUTES_TO_BABY     1       /* 1 minute (or first feed) */
@@ -46,6 +46,7 @@ static const char *TAG = "pet";
 
 static SemaphoreHandle_t s_lock;
 static pet_state_t s_state;
+static int32_t s_revive_count;
 static char s_event[128];
 
 static const char *s_stage_names[PET_STAGE_MAX] = {
@@ -133,14 +134,10 @@ static esp_err_t pet_save_nvs(void)
         ESP_LOGW(TAG, "nvs_open failed: %s", esp_err_to_name(err));
         return err;
     }
-    nvs_set_i32(h, "hunger", s_state.hunger);
-    nvs_set_i32(h, "happiness", s_state.happiness);
-    nvs_set_i32(h, "energy", s_state.energy);
-    nvs_set_i32(h, "clean", s_state.cleanliness);
-    nvs_set_i32(h, "tick", s_state.tick);
-    nvs_set_i32(h, "stage", (int32_t)s_state.stage);
-    nvs_set_i32(h, "sleep", s_state.sleeping ? 1 : 0);
-    err = nvs_commit(h);
+    const int32_t record[] = {0x42505432, s_state.hunger, s_state.happiness, s_state.energy,
+        s_state.cleanliness, s_state.tick, s_state.stage, s_state.sleeping, s_revive_count};
+    err = nvs_set_blob(h, "state_v2", record, sizeof(record));
+    if (err == ESP_OK) err = nvs_commit(h);
     nvs_close(h);
     return err;
 }
@@ -152,15 +149,28 @@ static esp_err_t pet_load_nvs(void)
     if (err != ESP_OK) {
         return err;
     }
-    int32_t v;
-    if (nvs_get_i32(h, "hunger", &v) == ESP_OK) s_state.hunger = v;
-    if (nvs_get_i32(h, "happiness", &v) == ESP_OK) s_state.happiness = v;
-    if (nvs_get_i32(h, "energy", &v) == ESP_OK) s_state.energy = v;
-    if (nvs_get_i32(h, "clean", &v) == ESP_OK) s_state.cleanliness = v;
-    if (nvs_get_i32(h, "tick", &v) == ESP_OK) s_state.tick = v;
-    if (nvs_get_i32(h, "stage", &v) == ESP_OK) s_state.stage = (pet_stage_t)v;
-    if (nvs_get_i32(h, "sleep", &v) == ESP_OK) s_state.sleeping = (v != 0);
+    int32_t record[9]; size_t size = sizeof(record);
+    if (nvs_get_blob(h, "state_v2", record, &size) == ESP_OK && size == sizeof(record) && record[0] == 0x42505432) {
+        s_state.hunger = record[1]; s_state.happiness = record[2]; s_state.energy = record[3];
+        s_state.cleanliness = record[4]; s_state.tick = record[5]; s_state.stage = record[6];
+        s_state.sleeping = record[7] != 0; s_revive_count = clamp32(record[8], 0, 2);
+    } else {
+        int32_t v;
+        if (nvs_get_i32(h, "hunger", &v) == ESP_OK) s_state.hunger = v;
+        if (nvs_get_i32(h, "happiness", &v) == ESP_OK) s_state.happiness = v;
+        if (nvs_get_i32(h, "energy", &v) == ESP_OK) s_state.energy = v;
+        if (nvs_get_i32(h, "clean", &v) == ESP_OK) s_state.cleanliness = v;
+        if (nvs_get_i32(h, "tick", &v) == ESP_OK) s_state.tick = v;
+        if (nvs_get_i32(h, "stage", &v) == ESP_OK) s_state.stage = (pet_stage_t)v;
+        if (nvs_get_i32(h, "sleep", &v) == ESP_OK) s_state.sleeping = (v != 0);
+    }
     nvs_close(h);
+    s_state.hunger = clamp32(s_state.hunger, 0, 100);
+    s_state.happiness = clamp32(s_state.happiness, 0, 100);
+    s_state.energy = clamp32(s_state.energy, 0, 100);
+    s_state.cleanliness = clamp32(s_state.cleanliness, 0, 100);
+    if ((unsigned)s_state.stage >= PET_STAGE_MAX) s_state.stage = PET_STAGE_EGG;
+    if (s_state.tick < 0) s_state.tick = 0;
     return ESP_OK;
 }
 
@@ -175,8 +185,9 @@ static void pet_apply_minute_drift(void)
 
     if (s_state.sleeping) {
         s_state.energy = clamp32(s_state.energy + PET_SLEEP_ENERGY_PER_MIN, 0, 100);
-        hunger_rate = PET_HUNGER_PER_MIN / 2;
-        clean_rate = PET_CLEAN_PER_MIN / 2;
+        hunger_rate = (s_state.tick % 2) ? 1 : 0;
+        clean_rate = hunger_rate;
+        s_state.hunger = clamp32(s_state.hunger + hunger_rate, 0, 100);
         happy_rate = 0;
         if (s_state.energy >= 100) {
             s_state.sleeping = false;
@@ -198,7 +209,7 @@ static void pet_apply_minute_drift(void)
     if (s_state.happiness < target) {
         s_state.happiness = clamp32(s_state.happiness + happy_rate, 0, 100);
     } else if (s_state.happiness > target) {
-        s_state.happiness = clamp32(s_state.happiness - happy_rate / 2, 0, 100);
+        s_state.happiness = clamp32(s_state.happiness - happy_rate, 0, 100);
     }
 }
 
@@ -243,35 +254,37 @@ static void pet_tick_task(void *arg)
 {
     (void)arg;
     int64_t last = esp_timer_get_time();
-    int32_t ms_accum = 0;
+    int64_t ms_accum = 0;
 
     while (true) {
         vTaskDelay(pdMS_TO_TICKS(PET_TICK_PERIOD_MS));
         int64_t now = esp_timer_get_time();
-        ms_accum += (int32_t)((now - last) / 1000);
+        ms_accum += (now - last) / 1000;
         last = now;
 
         /* one "minute" of virtual time */
         if (ms_accum < 60000) {
             continue;
         }
-        ms_accum -= 60000;
-
         if (xSemaphoreTake(s_lock, pdMS_TO_TICKS(100)) != pdTRUE) {
             continue;
         }
-        s_state.tick++;
-        s_state.age_minutes = s_state.tick / PET_TICKS_PER_MINUTE;
+        while (ms_accum >= 60000) {
+            ms_accum -= 60000;
+            if (s_state.tick < INT32_MAX) s_state.tick++;
+            s_state.age_minutes = s_state.tick / PET_TICKS_PER_MINUTE;
 
-        if (s_state.stage != PET_STAGE_GHOST) {
-            pet_apply_minute_drift();
+            if (s_state.stage != PET_STAGE_GHOST) {
+                pet_apply_minute_drift();
+            }
+            s_state.emotion = pet_derive_emotion(&s_state);
+            pet_check_evolution();
+            s_state.emotion = pet_derive_emotion(&s_state);
+            s_state.alive = (s_state.stage != PET_STAGE_GHOST);
+
         }
-        s_state.emotion = pet_derive_emotion(&s_state);
-        pet_check_evolution();
-        s_state.emotion = pet_derive_emotion(&s_state);
-        s_state.alive = (s_state.stage != PET_STAGE_GHOST);
-
-        pet_save_nvs();
+        esp_err_t saved = pet_save_nvs();
+        if (saved != ESP_OK) ESP_LOGW(TAG, "pet save failed: %s", esp_err_to_name(saved));
         xSemaphoreGive(s_lock);
     }
 }
@@ -302,6 +315,7 @@ esp_err_t pet_init(void)
         ESP_LOGI(TAG, "no saved pet, starting a fresh egg");
         pet_save_nvs();
     }
+    s_state.alive = s_state.stage != PET_STAGE_GHOST;
     s_state.age_minutes = s_state.tick / PET_TICKS_PER_MINUTE;
     s_state.emotion = pet_derive_emotion(&s_state);
 
@@ -325,7 +339,7 @@ void pet_get_state(pet_state_t *out)
 
 esp_err_t pet_do_action(pet_action_t action)
 {
-    if (action >= PET_ACTION_MAX) {
+    if ((unsigned)action >= PET_ACTION_MAX) {
         return ESP_ERR_INVALID_ARG;
     }
 
@@ -342,8 +356,6 @@ esp_err_t pet_do_action(pet_action_t action)
             /* revive counter: feeding 3 times brings the pet back */
             s_state.hunger = clamp32(s_state.hunger + PET_FEED_HUNGER, 0, 100);
             s_state.happiness = clamp32(s_state.happiness + 8, 0, 100);
-            s_state.tick += 0;
-            static int s_revive_count = 0;
             s_revive_count++;
             if (s_revive_count >= 3) {
                 s_state.stage = PET_STAGE_ADULT;
@@ -355,7 +367,7 @@ esp_err_t pet_do_action(pet_action_t action)
                 pet_set_event("奇迹发生了！小帕复活啦！");
             } else {
                 char buf[64];
-                snprintf(buf, sizeof(buf), "幽灵小帕吃了供品 (%d/3)……", s_revive_count);
+                snprintf(buf, sizeof(buf), "幽灵小帕吃了供品 (%d/3)……", (int)s_revive_count);
                 pet_set_event(buf);
             }
         } else {
@@ -405,9 +417,9 @@ esp_err_t pet_do_action(pet_action_t action)
 
     s_state.emotion = pet_derive_emotion(&s_state);
     s_state.alive = (s_state.stage != PET_STAGE_GHOST);
-    pet_save_nvs();
+    esp_err_t result = pet_save_nvs();
     xSemaphoreGive(s_lock);
-    return ESP_OK;
+    return result;
 }
 
 int pet_get_event_log(char *buf, size_t buflen)
@@ -424,7 +436,7 @@ int pet_get_event_log(char *buf, size_t buflen)
 
 const char *pet_stage_name(pet_stage_t stage)
 {
-    if (stage >= PET_STAGE_MAX) {
+    if ((unsigned)stage >= PET_STAGE_MAX) {
         return "?";
     }
     return s_stage_names[stage];
@@ -432,7 +444,7 @@ const char *pet_stage_name(pet_stage_t stage)
 
 const char *pet_emotion_name(pet_emotion_t emotion)
 {
-    if (emotion >= PET_EMOTION_MAX) {
+    if ((unsigned)emotion >= PET_EMOTION_MAX) {
         return "?";
     }
     return s_emotion_names[emotion];
@@ -440,7 +452,7 @@ const char *pet_emotion_name(pet_emotion_t emotion)
 
 const char *pet_emotion_emoji(pet_emotion_t emotion)
 {
-    if (emotion >= PET_EMOTION_MAX) {
+    if ((unsigned)emotion >= PET_EMOTION_MAX) {
         return "❓";
     }
     return s_emotion_emoji[emotion];
@@ -448,7 +460,7 @@ const char *pet_emotion_emoji(pet_emotion_t emotion)
 
 const char *pet_emotion_color(pet_emotion_t emotion)
 {
-    if (emotion >= PET_EMOTION_MAX) {
+    if ((unsigned)emotion >= PET_EMOTION_MAX) {
         return "#ffffff";
     }
     return s_emotion_colors[emotion];
@@ -456,7 +468,7 @@ const char *pet_emotion_color(pet_emotion_t emotion)
 
 const char *pet_emotion_mood(pet_emotion_t emotion)
 {
-    if (emotion >= PET_EMOTION_MAX) {
+    if ((unsigned)emotion >= PET_EMOTION_MAX) {
         return "...";
     }
     return s_emotion_moods[emotion];

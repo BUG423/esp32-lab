@@ -1,0 +1,15 @@
+Reference,Quantity,Value_or_MPN,Package_or_form,Assembly,Notes
+D1,1,Everlight IR333C-A,5mm through hole,FIT,940nm transmitter; verify A/K and lead pitch
+Q1,1,AOS AO3400A,SOT-23,FIT,Verify footprint G/S/D mapping; replaces S8050
+R2,1,100ohm 1%,0603,FIT,MOS gate series resistor
+R3,1,100kohm 1%,0603,FIT,MOS gate pulldown
+R4,1,100ohm 1% 0.25W,1206,FIT,LED current limiting; approx 21mA when on at 3.3V and VF=1.2V
+R5,1,47kohm 1%,0603,DNP,Optional receiver pullup to RX_VS; fit only after waveform check
+R6,1,100ohm 1%,0603,FIT,Receiver supply filter; do not feed LED through this resistor
+R7,1,100ohm 1%,0603,FIT,Receiver output series resistor
+C1,1,10uF 10V X7R,0805 or suitable larger size,FIT,Input bulk capacitor; account for DC bias
+C2,1,4.7uF 10V X7R,0805 or suitable larger size,FIT,Receiver supply filter; verify effective capacitance
+C3 C4,2,100nF 10V X7R,0603,FIT,One at receiver supply and one at optical head input
+U_RX,1,Vishay TSSP4038,Separate receiver adapter PCB,FIT_FOR_VALIDATION,1200bps candidate; not yet proven with target meter; verify body dimensions
+P1,1,Keyed 4-pin connector,Select before PCB layout,FIT,1=3V3_IR; 2=IR_RX_DATA; 3=IR_TX_MOD; 4=GND
+J_RX,1,Keyed 3-pin receiver connector,Select before PCB layout,FIT,Project-defined order 1=RX_VS; 2=GND; 3=RX_OUT; differs from receiver IC pin order

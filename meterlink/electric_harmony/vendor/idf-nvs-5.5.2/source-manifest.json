@@ -1,0 +1,692 @@
+{
+  "source": "https://github.com/espressif/esp-idf.git",
+  "tag": "v5.5.2",
+  "tag_object": "03be619ec6197632c9344763bcfb13c700c1e4d9",
+  "commit": "30aaf64524299d3bde422ca9a2848090d1bc5d0f",
+  "downloaded_at_utc": "2026-11-04T01:46:22.203834+00:00",
+  "component": "components/nvs_flash",
+  "license": "Apache-2.0; upstream per-file notices retained; repository root LICENSE included",
+  "upstream_modified": false,
+  "candidate_only": "Official 5.5.2 contains performance refactoring and legacy-format fixes; not proven to fix the current restart/update failure until A/B hardware verification",
+  "public_api_compatibility": "CMakeLists.txt, Kconfig, include/nvs.h, include/nvs_flash.h, include/nvs_handle.hpp, src/nvs_partition.cpp, src/nvs_platform.cpp, src/nvs_partition_lookup.cpp all byte-identical to installed pristine v5.5.1",
+  "changed_files_vs_v5_5_1": [
+    "src/nvs_page.cpp",
+    "src/nvs_page.hpp",
+    "src/nvs_storage.cpp",
+    "src/nvs_storage.hpp",
+    "src/nvs_types.cpp",
+    "src/nvs_types.hpp"
+  ],
+  "files": [
+    {
+      "path": ".build-test-rules.yml",
+      "bytes": 997,
+      "sha256": "6adac5c72c7b4157d7546eb657c091e029e61f92f920b05eb3d09ff6d938d6b5"
+    },
+    {
+      "path": ".gitignore",
+      "bytes": 118,
+      "sha256": "3a4dff6136f4a4e8d1cc4c7b4b68a477ad5adacfb07488dd09f7ec28254985ee"
+    },
+    {
+      "path": "CMakeLists.txt",
+      "bytes": 3577,
+      "sha256": "5c9c64cdec8d94313a95fa186ba9d689e930b6d8c71e1935e17115aec2fab320"
+    },
+    {
+      "path": "Kconfig",
+      "bytes": 2713,
+      "sha256": "d9bcf22c47c6837abd4059c717513f01e6de6f78519caef10853610276cfa531"
+    },
+    {
+      "path": "host_test/nvs_host_test/CMakeLists.txt",
+      "bytes": 879,
+      "sha256": "b2507067fa693b2a822cec75678670984a0e6283bb9b0604c37f6c59d2ca3d4e"
+    },
+    {
+      "path": "host_test/nvs_host_test/README.md",
+      "bytes": 881,
+      "sha256": "1d9afa965e8c3ecfe0609725b325b727ea994a5225d35050aaf386a74bab9ada"
+    },
+    {
+      "path": "host_test/nvs_host_test/main/CMakeLists.txt",
+      "bytes": 1086,
+      "sha256": "d56758ecfa7ce6aa053d75ed0db2ce97cc9cfe8d85839d189d567f539982a80f"
+    },
+    {
+      "path": "host_test/nvs_host_test/main/idf_component.yml",
+      "bytes": 43,
+      "sha256": "67ab10d2061a6fa4a30289c760fb93a7d7d50dc21a28949e867eccbcd934c209"
+    },
+    {
+      "path": "host_test/nvs_host_test/main/test_fixtures.hpp",
+      "bytes": 7146,
+      "sha256": "65032fcf9808540209a1f0e7f075620c962ac2a495de6182870fa9399f250a95"
+    },
+    {
+      "path": "host_test/nvs_host_test/main/test_nvs.cpp",
+      "bytes": 165400,
+      "sha256": "fbc262862c8578db546dfac22781c5aa21f872a4d893188f005b3f64ccf9c339"
+    },
+    {
+      "path": "host_test/nvs_host_test/main/test_nvs_cxx_api.cpp",
+      "bytes": 6384,
+      "sha256": "a0fc1b7c83eddf25c7370ea96fd418227dde68ab229ae0401d2cca3e0db4131b"
+    },
+    {
+      "path": "host_test/nvs_host_test/main/test_nvs_handle.cpp",
+      "bytes": 9391,
+      "sha256": "db1d05f05ef967718c60f3ad205d6ae47c5d8813bc1f39f7c0763afaac34dfba"
+    },
+    {
+      "path": "host_test/nvs_host_test/main/test_nvs_initialization.cpp",
+      "bytes": 1457,
+      "sha256": "d541400451bdab0e22c9b56bb6a1a76123a688ae805bef5ccf12af7e26903b9e"
+    },
+    {
+      "path": "host_test/nvs_host_test/main/test_nvs_storage.cpp",
+      "bytes": 1764,
+      "sha256": "f4a81dd4926c4d1fb67bc291ba27d889548a4ace5205174f9ac6746228c515ba"
+    },
+    {
+      "path": "host_test/nvs_host_test/main/test_partition_manager.cpp",
+      "bytes": 4366,
+      "sha256": "e17035ce6b0242b7eb6403cf587926e25d504192e5f7608ae0e47989cf0895df"
+    },
+    {
+      "path": "host_test/nvs_host_test/pytest_nvs_host_linux.py",
+      "bytes": 400,
+      "sha256": "c8fa5216dac7ad191e44614b526d8681f753625c84451096c67466d7b5bec8e8"
+    },
+    {
+      "path": "host_test/nvs_host_test/sdkconfig.ci.default_set_key",
+      "bytes": 45,
+      "sha256": "c5b7a9f78dc695c94e0e337925ac7b187da827dd34cd424c5fe74dc9470a496e"
+    },
+    {
+      "path": "host_test/nvs_host_test/sdkconfig.ci.legacy_set_key",
+      "bytes": 43,
+      "sha256": "1456698b6496f92d0272e55e5fb1c4a402f5716e17e908dc3875fc6d5fb600d9"
+    },
+    {
+      "path": "host_test/nvs_host_test/sdkconfig.defaults",
+      "bytes": 321,
+      "sha256": "733ba2e8a4904aabad13aba6639c67524288c40887f8284257ea7f4a1a667f67"
+    },
+    {
+      "path": "host_test/nvs_page_test/CMakeLists.txt",
+      "bytes": 896,
+      "sha256": "44eed90e35ce305af52d33966f9122ffea5384827a045aa276787a640509f332"
+    },
+    {
+      "path": "host_test/nvs_page_test/README.md",
+      "bytes": 6119,
+      "sha256": "bacd526193f4fe6a5620f7bbb7cf2bd66f9544fcaf14731e044364886fde0c1a"
+    },
+    {
+      "path": "host_test/nvs_page_test/main/CMakeLists.txt",
+      "bytes": 590,
+      "sha256": "d4b4a19b921ec5f5e8490ab20271c4ca77fd0adf87bb8980e12af9dc7b210de7"
+    },
+    {
+      "path": "host_test/nvs_page_test/main/nvs_page_test.cpp",
+      "bytes": 33109,
+      "sha256": "39e075a74bbae9adf99e9055bacab458a91db18c362641fc4bf8649acf671a45"
+    },
+    {
+      "path": "host_test/nvs_page_test/main/test_fixtures.hpp",
+      "bytes": 12189,
+      "sha256": "abef5fe3d68eeb250717e521fece904d28deef4448a1b00c3c3f1234b1792a71"
+    },
+    {
+      "path": "host_test/nvs_page_test/pytest_nvs_page_linux.py",
+      "bytes": 393,
+      "sha256": "636514533a9774d3797109c56796e93549aa8ab96c85667a5c8524f32e125e0e"
+    },
+    {
+      "path": "host_test/nvs_page_test/sdkconfig.defaults",
+      "bytes": 201,
+      "sha256": "c5a32db68117e152b50bf84f983dc7b08f2eb4e7a60039f662884c2c856d3435"
+    },
+    {
+      "path": "include/nvs.h",
+      "bytes": 39728,
+      "sha256": "d961b401c3fa771c8cabdcf1ed19008b8044281b964990648d012c2ac81e0883"
+    },
+    {
+      "path": "include/nvs_bootloader.h",
+      "bytes": 7469,
+      "sha256": "01a7ecc50c11957c99f68e2b7153c3caa9c07eed4748896d301f79c6fc5f026b"
+    },
+    {
+      "path": "include/nvs_flash.h",
+      "bytes": 12805,
+      "sha256": "5a88848045df9a98ab8aaa21cfb7fac20e2501bb72f638a079cdbba505426235"
+    },
+    {
+      "path": "include/nvs_handle.hpp",
+      "bytes": 13532,
+      "sha256": "e57cd9e1d142f58ab54f63490eec3471374d7c987440be5b69ef8107625d9299"
+    },
+    {
+      "path": "nvs_partition_generator/README.rst",
+      "bytes": 17787,
+      "sha256": "c6e9f03b6fd93b065c232df68dc9aea94dbe4b1bd095eb26a7e4a891cc03336c"
+    },
+    {
+      "path": "nvs_partition_generator/README_CN.rst",
+      "bytes": 15477,
+      "sha256": "f3dc472a18d3d41282b10ad28c8ae2bf675901f01094bdb4a80c7ae185c7bf2b"
+    },
+    {
+      "path": "nvs_partition_generator/nvs_partition_gen.py",
+      "bytes": 299,
+      "sha256": "f43ae2f453bd3a76ca8fd3fe1b7d24cae03c6b22f9d04962833bf57070ebc3ae"
+    },
+    {
+      "path": "nvs_partition_generator/part_old_blob_format.bin",
+      "bytes": 4096,
+      "sha256": "57ad34cd62f6076d1b490a35249ebe12d1677fb712f04c3c16b3ffbc97bf6b78"
+    },
+    {
+      "path": "nvs_partition_generator/sample_multipage_blob.csv",
+      "bytes": 834,
+      "sha256": "c7abcf8462a7e8c2aed15a63742c3be795e60a32659e3af6a995ce7f73be8fb5"
+    },
+    {
+      "path": "nvs_partition_generator/sample_singlepage_blob.csv",
+      "bytes": 835,
+      "sha256": "483364e7f779156d263392e57bde4e77ee654281655f48255826487a443412e9"
+    },
+    {
+      "path": "nvs_partition_generator/sample_val.csv",
+      "bytes": 425,
+      "sha256": "7efc4ae2a8e29dfaf16900039f33ecd6c4331df23209663386c270925bef27f4"
+    },
+    {
+      "path": "nvs_partition_generator/testdata/sample.base64",
+      "bytes": 17,
+      "sha256": "ac677cad7b2e078c76d7fcac764315c6462d0ab48694b649531232e8201d3e82"
+    },
+    {
+      "path": "nvs_partition_generator/testdata/sample.hex",
+      "bytes": 16,
+      "sha256": "9f9f5111f7b27a781f1f1ddde5ebc2dd2b796bfc7365c9c28b548e564176929f"
+    },
+    {
+      "path": "nvs_partition_generator/testdata/sample.txt",
+      "bytes": 26,
+      "sha256": "71c480df93d6ae2f1efad1447c66c9525e316218cf51fc8d9ed832f2daf18b73"
+    },
+    {
+      "path": "nvs_partition_generator/testdata/sample_blob.bin",
+      "bytes": 1984,
+      "sha256": "2b043f717f4a2acc3b00a5ec80b077cc4287b0af5e3a703754e43cdf7834d7d1"
+    },
+    {
+      "path": "nvs_partition_generator/testdata/sample_encryption_keys.bin",
+      "bytes": 4096,
+      "sha256": "1d4065bee23b5ed4fcc743c463d5d19bb477f04cda2ae1873bc73862aed9ecb0"
+    },
+    {
+      "path": "nvs_partition_generator/testdata/sample_encryption_keys_hmac.bin",
+      "bytes": 4096,
+      "sha256": "b94aa693223ee1c743de55eccebb8c3983c864d5408e02d7b4545ad0f57a75fa"
+    },
+    {
+      "path": "nvs_partition_generator/testdata/sample_hmac_key.bin",
+      "bytes": 32,
+      "sha256": "ae216c2ef5247a3782c135efa279a3e4cdc61094270f5d2be58c6204b7a612c9"
+    },
+    {
+      "path": "nvs_partition_generator/testdata/sample_multipage_blob.bin",
+      "bytes": 5120,
+      "sha256": "d05b75767d830c56292d6f57512e7d7d2cc79306e07a9bb0de0851431be17900"
+    },
+    {
+      "path": "nvs_partition_generator/testdata/sample_singlepage_blob.bin",
+      "bytes": 225,
+      "sha256": "5c4580a488c68d36162ca1d4a4bf3fa4833d099884869781e87a2c03310ffa1e"
+    },
+    {
+      "path": "nvs_partition_tool/README.rst",
+      "bytes": 1962,
+      "sha256": "1463b09e3c917c5f5a6060387b20da5cae9d1f90842a2d47aed976018c95ff06"
+    },
+    {
+      "path": "nvs_partition_tool/README_CN.rst",
+      "bytes": 1897,
+      "sha256": "b75c887ff9725400e9bee68feb970c1c046e4d1c360497860e74689ffa6100db"
+    },
+    {
+      "path": "nvs_partition_tool/nvs_check.py",
+      "bytes": 20951,
+      "sha256": "8e427b0245c4dff41e8923cbab09c2d6618d953636c51cb6add722500c50b66a"
+    },
+    {
+      "path": "nvs_partition_tool/nvs_logger.py",
+      "bytes": 19226,
+      "sha256": "04ef6dc555f8a467e1bfc8adf43a03394bdb170e7150f8f6d7201745080691ec"
+    },
+    {
+      "path": "nvs_partition_tool/nvs_parser.py",
+      "bytes": 10381,
+      "sha256": "621bdbf0ac60e34ae190f63be10f0f1a4dd4d18c25ebab0cf56ff53a6f2b6c2c"
+    },
+    {
+      "path": "nvs_partition_tool/nvs_tool.py",
+      "bytes": 3839,
+      "sha256": "86207c465021e8f68b7a9b951926943c3980f5aecdca6f2f30638d7d6d68bea7"
+    },
+    {
+      "path": "nvs_partition_tool/pytest.ini",
+      "bytes": 301,
+      "sha256": "e303198ca6b6d00dd64a4a0b56f131bbd1f39529c31f3ebad5b7223adb031ccd"
+    },
+    {
+      "path": "nvs_partition_tool/test_nvs_gen_check.py",
+      "bytes": 24272,
+      "sha256": "1bf096ce90e8e0be07af63f86fb39587e6fb6d50ff7c924e59d66876bdcf0de0"
+    },
+    {
+      "path": "private_include/nvs_bootloader_aes.h",
+      "bytes": 849,
+      "sha256": "3118d5ba074773f90e920c0dd8a5abf2ffd355c1ac3d55d8dcf08c9822a4abb9"
+    },
+    {
+      "path": "private_include/nvs_bootloader_private.h",
+      "bytes": 8777,
+      "sha256": "50ab38e47dcf917d014eda1951bd1495edf630fa84d681a7ed088a7f9a5d880a"
+    },
+    {
+      "path": "private_include/nvs_bootloader_xts_aes.h",
+      "bytes": 3416,
+      "sha256": "727f887c972354bc264970ea98887412b16f2f7e5f734f3109c282a707866d3d"
+    },
+    {
+      "path": "private_include/nvs_constants.h",
+      "bytes": 2725,
+      "sha256": "e025890b9206bd02177b8dc5a0a3983935fae53981a865cb51ff0f12de8e1491"
+    },
+    {
+      "path": "private_include/nvs_internal.h",
+      "bytes": 497,
+      "sha256": "35bb059de16051719264201ada61359298b8ad65b9a7a2312963786e35ea0e4f"
+    },
+    {
+      "path": "project_include.cmake",
+      "bytes": 2517,
+      "sha256": "30f6e6f8a565be2655c7be9e0a48ff543738486773c04cd7964d30a2175434e9"
+    },
+    {
+      "path": "src/compressed_enum_table.hpp",
+      "bytes": 1812,
+      "sha256": "d58581136460d226d339a52d1370eaf0094ca03d4beb758fed6c4e19cf155119"
+    },
+    {
+      "path": "src/intrusive_list.h",
+      "bytes": 4434,
+      "sha256": "8160b3e8f398779b0d96e06f17a86bc84e75dbd12ec680b33dc4a091aa83679a"
+    },
+    {
+      "path": "src/nvs.hpp",
+      "bytes": 345,
+      "sha256": "7ed78d8cc4fd33b9f58a61333bfae14f1b7bcc0e04e86a5dc231f6002c2b719b"
+    },
+    {
+      "path": "src/nvs_api.cpp",
+      "bytes": 24616,
+      "sha256": "9e2c748145c2a1d9a0798062316382ee24c2eeb18e17c9c43676a3c8bc323e4f"
+    },
+    {
+      "path": "src/nvs_bootloader.c",
+      "bytes": 34537,
+      "sha256": "4ac4be068f3be71e6f2a67e8a656cff807cd7cc2a006a494719b40bcc3f0f2a4"
+    },
+    {
+      "path": "src/nvs_bootloader_aes.c",
+      "bytes": 3586,
+      "sha256": "2b3e8474662d47222e7bff4e31e06cbf844e1041b343d2f1b6c98590e28aaacc"
+    },
+    {
+      "path": "src/nvs_bootloader_xts_aes.c",
+      "bytes": 10031,
+      "sha256": "da31eb4ac95c8ee4f57d7008c964b15c49c3a16018da1a32dacd51b5a216822b"
+    },
+    {
+      "path": "src/nvs_cxx_api.cpp",
+      "bytes": 1668,
+      "sha256": "d87690718a1da92d24caf6a79991e3504cc6a63fb35b4f461993321959bbdfdc"
+    },
+    {
+      "path": "src/nvs_encrypted_partition.cpp",
+      "bytes": 3236,
+      "sha256": "b72ba854b4be61e057634472a819b681417b6b4a6924e7dbc52d591fe506116a"
+    },
+    {
+      "path": "src/nvs_encrypted_partition.hpp",
+      "bytes": 1282,
+      "sha256": "89fd7219664b374c0c59d1eeee2486b3007a5e2768cb0241a7bc59eed79b14af"
+    },
+    {
+      "path": "src/nvs_handle_locked.cpp",
+      "bytes": 2055,
+      "sha256": "981e68df64c75096a618c8094f0e70ed9154d532accb91eba1629a98e96b8cfc"
+    },
+    {
+      "path": "src/nvs_handle_locked.hpp",
+      "bytes": 2067,
+      "sha256": "597e0ad62da4edd2c04f0ac663c5a7298b51bae4a52577b155d0c071fa30580c"
+    },
+    {
+      "path": "src/nvs_handle_simple.cpp",
+      "bytes": 4221,
+      "sha256": "ff65228c44ee4945f54bdb073251ff2e0e39b3b9de7db4caa1e576606e172b91"
+    },
+    {
+      "path": "src/nvs_handle_simple.hpp",
+      "bytes": 3110,
+      "sha256": "2b3de0241aaf18eb2546c43c05c7f1395156982ef6650b60867f6cb38c719c11"
+    },
+    {
+      "path": "src/nvs_item_hash_list.cpp",
+      "bytes": 3567,
+      "sha256": "12e56f57671fb1b205cb27f07bf8b4c3cb4609c387c1bc7b60894925084d3d54"
+    },
+    {
+      "path": "src/nvs_item_hash_list.hpp",
+      "bytes": 1475,
+      "sha256": "cf0cee7c9cbbf1c3a9663586e57d48bf3621bd365c2c0027ba764f2c660538f0"
+    },
+    {
+      "path": "src/nvs_memory_management.hpp",
+      "bytes": 3275,
+      "sha256": "287b3ab799a2fc376e5a33356b57167a363278785c6a8eb2c04b664792b879aa"
+    },
+    {
+      "path": "src/nvs_page.cpp",
+      "bytes": 36844,
+      "sha256": "1166427a9042eda79609d387e538602abd13c8de696c0ae36b321435d9a5877c"
+    },
+    {
+      "path": "src/nvs_page.hpp",
+      "bytes": 8063,
+      "sha256": "bed8fcd18a35ee702abbdd03e8d9d094b82fc45a057dd074166d5364278a7b65"
+    },
+    {
+      "path": "src/nvs_pagemanager.cpp",
+      "bytes": 7485,
+      "sha256": "8a9e43a3cce72809d11d53fdff5c5ae8fc2ccbd4e567a95afccfc1361737f50f"
+    },
+    {
+      "path": "src/nvs_pagemanager.hpp",
+      "bytes": 1803,
+      "sha256": "a3a7084b3b93937832df7d5acca4858ab47150beaf40fcafe8bd9ddfbd91da1e"
+    },
+    {
+      "path": "src/nvs_partition.cpp",
+      "bytes": 1645,
+      "sha256": "84ebf8ce5f76de96e839f3d43b1b5a75704617c9050598ee1c10f19ed45a42f3"
+    },
+    {
+      "path": "src/nvs_partition.hpp",
+      "bytes": 3284,
+      "sha256": "4cb6ee7d507828aea3c42c2e943e43c35aa342637bba79fda067f2efda6bcc15"
+    },
+    {
+      "path": "src/nvs_partition_lookup.cpp",
+      "bytes": 1578,
+      "sha256": "53ec037cc100c6d316b2444fcc1316bfe5252a95cecebf282732defd61347057"
+    },
+    {
+      "path": "src/nvs_partition_lookup.hpp",
+      "bytes": 429,
+      "sha256": "0518236f459daca6c1501e66cb06772f4d842eacd6c45dca1c96ee12a43d08ad"
+    },
+    {
+      "path": "src/nvs_partition_manager.cpp",
+      "bytes": 6272,
+      "sha256": "7f5d5f90b89b9a633e0c3a872b0bd9252e604e057ede8d2d5dccf0983757de1a"
+    },
+    {
+      "path": "src/nvs_partition_manager.hpp",
+      "bytes": 1381,
+      "sha256": "ace92968090c98bda373c70349db38cbdb2104edddb820fa8e6467d911ba2881"
+    },
+    {
+      "path": "src/nvs_platform.cpp",
+      "bytes": 1047,
+      "sha256": "34867e196e9e96ab2b740f37adc995d734918d185c921968786135fee54396ed"
+    },
+    {
+      "path": "src/nvs_platform.hpp",
+      "bytes": 455,
+      "sha256": "62c7d950c157bbc06bf8dac809203b254763413f17815492c07f888f9c2f653a"
+    },
+    {
+      "path": "src/nvs_storage.cpp",
+      "bytes": 40235,
+      "sha256": "43d9723cee9791d63d9ade1205d26833abd7541a97d77e4392e933e8cf8361c9"
+    },
+    {
+      "path": "src/nvs_storage.hpp",
+      "bytes": 4987,
+      "sha256": "4959c8e9ef52d1177a2ce38b1c9ff1800c4c37395eda44dabba5a14168a84f3b"
+    },
+    {
+      "path": "src/nvs_test_api.h",
+      "bytes": 2409,
+      "sha256": "e156a18fbdd0620ce3eaf7b816792d011089bbe7b067ed78b4c9e2ab89edcf7d"
+    },
+    {
+      "path": "src/nvs_types.cpp",
+      "bytes": 6271,
+      "sha256": "a4f2b6e18897c1543592a284c8922316727f3c477aa1e7e38ff5c5b7d8c13fa4"
+    },
+    {
+      "path": "src/nvs_types.hpp",
+      "bytes": 3551,
+      "sha256": "c128d03b52078ff0c0b8859867927805faf94a8b4feff1d701de13a8cc9302d7"
+    },
+    {
+      "path": "src/partition.hpp",
+      "bytes": 1305,
+      "sha256": "eef9a93d22d4ba486301b45128124a320e6b2562d74d2f64d85f7d4b61f91fe9"
+    },
+    {
+      "path": "test_apps/CMakeLists.txt",
+      "bytes": 432,
+      "sha256": "2cf019844f41175579c2adda09eccee888c34d8f029a0b1ab5a4c731d750763a"
+    },
+    {
+      "path": "test_apps/README.md",
+      "bytes": 306,
+      "sha256": "cf55f167943e227e8532f67d59e6c4407a44e78e7b3a48b84cbd862dd43df3b5"
+    },
+    {
+      "path": "test_apps/main/CMakeLists.txt",
+      "bytes": 509,
+      "sha256": "cdfe08ccea40e5f09c339ec69701c9a6f957ef4b9342590c935c090d91a2f8f6"
+    },
+    {
+      "path": "test_apps/main/app_main.c",
+      "bytes": 3943,
+      "sha256": "cdb22cb069e7d90aea3d00e4d75034fe5c686c3282ce27b3c69b5f2167fac684"
+    },
+    {
+      "path": "test_apps/main/encryption_keys.bin",
+      "bytes": 4096,
+      "sha256": "1d4065bee23b5ed4fcc743c463d5d19bb477f04cda2ae1873bc73862aed9ecb0"
+    },
+    {
+      "path": "test_apps/main/partition_encrypted.bin",
+      "bytes": 8192,
+      "sha256": "3529569fc485675b9006102fd869dce52a7fcaa7b609a941f919e3fd0ccc347a"
+    },
+    {
+      "path": "test_apps/main/partition_encrypted_hmac.bin",
+      "bytes": 24576,
+      "sha256": "29fec0fd251bfccc352e3b3679501ac16e60cefe4dd75ce361d0a119bd89809b"
+    },
+    {
+      "path": "test_apps/main/sample.bin",
+      "bytes": 5120,
+      "sha256": "d05b75767d830c56292d6f57512e7d7d2cc79306e07a9bb0de0851431be17900"
+    },
+    {
+      "path": "test_apps/main/test_nvs.c",
+      "bytes": 29760,
+      "sha256": "ceb18ea5b3a1f69acc2673da1f590d79fa29f5b2fecc3f72b95c0ce27b952ae3"
+    },
+    {
+      "path": "test_apps/partitions_nvs_encr_flash_enc.csv",
+      "bytes": 213,
+      "sha256": "0ebaeb4e82b905018ba162f10dab3d291cfd2a3c57ebd269c19ba0b89b4fbc2a"
+    },
+    {
+      "path": "test_apps/pytest_nvs_flash.py",
+      "bytes": 1774,
+      "sha256": "dea32c27dc98f7ee3694e8634943ea745461585e47dde0d6f8d4d64b74913302"
+    },
+    {
+      "path": "test_apps/sdkconfig.ci.default",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "test_apps/sdkconfig.ci.nvs_encr_flash_enc_esp32",
+      "bytes": 782,
+      "sha256": "8da52d6bd8887dc3b38e54ef897c3f08549c819c4eb18d3a45e10ebd7f13897f"
+    },
+    {
+      "path": "test_apps/sdkconfig.ci.nvs_encr_flash_enc_esp32c3",
+      "bytes": 786,
+      "sha256": "ac7c5907fe4ec00161c77f10b30f355f88d662e1fa7fd255e46e32f9beb59c40"
+    },
+    {
+      "path": "test_apps/sdkconfig.ci.nvs_encr_hmac_esp32c3",
+      "bytes": 870,
+      "sha256": "6524b3006f09750291d0da87c6323b7e3668061a251d52590154cac344772a93"
+    },
+    {
+      "path": "test_apps/sdkconfig.ci.nvs_encr_hmac_no_cfg_esp32c3",
+      "bytes": 776,
+      "sha256": "30ae2ab9f30fd1eb0a52b425b925859e5d3d2d748f2b7eee037cc2bd507ac6b0"
+    },
+    {
+      "path": "test_apps/sdkconfig.ci.spiram",
+      "bytes": 166,
+      "sha256": "be4c41191bd301b39a68a999cbe90ff643b66d76efcc7ecfbdbd0ceb15eebb91"
+    },
+    {
+      "path": "test_apps/sdkconfig.defaults",
+      "bytes": 160,
+      "sha256": "05831ef0274c1fd7593ee986abc75cfb18960085746f6016d299d6086e97ff24"
+    },
+    {
+      "path": "test_apps_bootloader/CMakeLists.txt",
+      "bytes": 726,
+      "sha256": "cd1d07d461666a18ad6e7a1e55429f8335c5b546f77383f2cbe687a000bd5287"
+    },
+    {
+      "path": "test_apps_bootloader/README.md",
+      "bytes": 306,
+      "sha256": "cf55f167943e227e8532f67d59e6c4407a44e78e7b3a48b84cbd862dd43df3b5"
+    },
+    {
+      "path": "test_apps_bootloader/main/CMakeLists.txt",
+      "bytes": 766,
+      "sha256": "7200b758c2b5a47d645ac77f7a21a5d53f1b7a588d1415004b00e2011fb07c9a"
+    },
+    {
+      "path": "test_apps_bootloader/main/encryption_keys.bin",
+      "bytes": 4096,
+      "sha256": "1d4065bee23b5ed4fcc743c463d5d19bb477f04cda2ae1873bc73862aed9ecb0"
+    },
+    {
+      "path": "test_apps_bootloader/main/nvs_enc_hmac_key.bin",
+      "bytes": 32,
+      "sha256": "ae216c2ef5247a3782c135efa279a3e4cdc61094270f5d2be58c6204b7a612c9"
+    },
+    {
+      "path": "test_apps_bootloader/main/nvs_partition.bin",
+      "bytes": 24576,
+      "sha256": "db7e6677c6136c39baa683b8b9025eea02b8019a78fe1ff2cb47306beddb6a08"
+    },
+    {
+      "path": "test_apps_bootloader/main/partition_encrypted.bin",
+      "bytes": 24576,
+      "sha256": "22a3ebe973cef795e7ab08c77d021ca0a53fee48ce95cec3265ac318dac23f3f"
+    },
+    {
+      "path": "test_apps_bootloader/main/partition_encrypted_hmac.bin",
+      "bytes": 24576,
+      "sha256": "b3c33da1d3cc5c18b1019f8345c34a3ecd3d669816fd059220b4718e64e25f58"
+    },
+    {
+      "path": "test_apps_bootloader/main/test_app_main.c",
+      "bytes": 1493,
+      "sha256": "703a827374cef0a1ee531e0ec6577c1f3d30ffb0d1c2ba3cfeb0fdde8dc66fc6"
+    },
+    {
+      "path": "test_apps_bootloader/main/test_encrypted_nvs_bootloader.c",
+      "bytes": 9021,
+      "sha256": "2df877a7208f93f9be5c914f74ccaf897662a8631ad947b805657203d1be5a16"
+    },
+    {
+      "path": "test_apps_bootloader/main/test_nvs_bootloader.c",
+      "bytes": 3709,
+      "sha256": "e8c1c7b9a1baa28f9e59f72004175330d0ff4e10040033ac01916e272844ec70"
+    },
+    {
+      "path": "test_apps_bootloader/partition_nvs_data.csv",
+      "bytes": 425,
+      "sha256": "7efc4ae2a8e29dfaf16900039f33ecd6c4331df23209663386c270925bef27f4"
+    },
+    {
+      "path": "test_apps_bootloader/pytest_nvs_bootloader_support.py",
+      "bytes": 1403,
+      "sha256": "ee366270727d9a56b6ca41c04f907718714054551cd88123570d43c23dad9927"
+    },
+    {
+      "path": "test_apps_bootloader/sdkconfig.ci.default",
+      "bytes": 245,
+      "sha256": "59745750bcec26224ce93c8db71d44cdf6b45bca1461ae4604d74db6448529bd"
+    },
+    {
+      "path": "test_apps_bootloader/sdkconfig.ci.nvs_enc_flash_enc",
+      "bytes": 552,
+      "sha256": "14a2b0e33c5468f610f70e54690244dae18073ab0cc1d7fbbd2efd9d6d0560c8"
+    },
+    {
+      "path": "test_apps_bootloader/sdkconfig.ci.nvs_enc_hmac",
+      "bytes": 585,
+      "sha256": "2dedd9ff729ad4e73c92d3afd7c965c76be4b0594eb79a344a08156bf0688ab1"
+    },
+    {
+      "path": "test_apps_bootloader/sdkconfig.ci.nvs_enc_hmac_no_cfg",
+      "bytes": 464,
+      "sha256": "fd254823c45b585db5649710df3b27fc9d1818bc7f2c05ed15e9412afca65ff5"
+    },
+    {
+      "path": "test_apps_bootloader/sdkconfig.defaults",
+      "bytes": 245,
+      "sha256": "59745750bcec26224ce93c8db71d44cdf6b45bca1461ae4604d74db6448529bd"
+    },
+    {
+      "path": "test_apps_bootloader/sdkconfig.defaults.esp32c2",
+      "bytes": 76,
+      "sha256": "c45e6ddaa2a697939f6baa25e5214e28eb7188e620fb427b78c72ff91b309647"
+    },
+    {
+      "path": "test_nvs_host/esp_err_check_mock.c",
+      "bytes": 933,
+      "sha256": "65ab53c2f90fd679ec72a767c5f916b198103a8172fa8ce886a5c02eea644ae1"
+    },
+    {
+      "path": "test_nvs_host/test_partition_linux.cpp",
+      "bytes": 293,
+      "sha256": "1b37d22faedf0361e6b2b402575bc2c3247ba76e9a0242081a0b91867d2a4b95"
+    }
+  ]
+}

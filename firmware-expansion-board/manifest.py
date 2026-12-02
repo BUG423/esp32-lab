@@ -1,4 +1,3 @@
-# Start with the complete upstream ESP32 module set, then freeze the project
-# hardware helpers as an additional package.
+# Freeze the local overlay directly: never copy helpers into upstream sources.
 include("$(PORT_DIR)/boards/manifest.py")
-include("$(MPY_DIR)/extmod/txd/manifest.py")
+include("overlay/extmod/txd/manifest.py")

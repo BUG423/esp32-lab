@@ -1,0 +1,3 @@
+-r openpal/server/requirements.txt
+-r openharmony-certification/requirements.txt
+pytest>=8,<10

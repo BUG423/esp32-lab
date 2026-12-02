@@ -2,7 +2,10 @@ from machine import Pin, time_pulse_us
 import time
 
 class Ultrasonic:
-    def __init__(self, trig_pin, echo_pin):
+    def __init__(self, trig_pin, echo_pin, timeout_us=30000):
+        if trig_pin == echo_pin or timeout_us <= 0:
+            raise ValueError("invalid ultrasonic pins/timeout")
+        self.timeout_us = timeout_us
         self.trig = Pin(trig_pin, Pin.OUT)
         self.echo = Pin(echo_pin, Pin.IN)
 
@@ -15,7 +18,9 @@ class Ultrasonic:
         time.sleep_us(10)
         self.trig.value(0)
         # 等待接收到回声信号，计算回声持续时间并返回距离
-        duration = time_pulse_us(self.echo, 1, 5000)  # 超时时间为5000微秒
+        duration = time_pulse_us(self.echo, 1, self.timeout_us)  # 超时时间为5000微秒
+        if duration < 0:
+            raise OSError("ultrasonic echo timed out")
         distance = duration / 58.0  # 根据回声持续时间计算距离（单位：厘米）
         return int(distance)
 

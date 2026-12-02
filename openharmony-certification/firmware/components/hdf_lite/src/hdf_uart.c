@@ -44,12 +44,13 @@ DevHandle UartOpen(uint32_t port)
         .source_clk = UART_SCLK_DEFAULT,
     };
 
-    if (port != UART_NUM_0) {
-        /* UART0 is console, install for secondary ports */
-        uart_driver_install((uart_port_t)port, 1024, 1024, 0, NULL, 0);
-        uart_param_config((uart_port_t)port, &uart_config);
-    }
-
+    bool installed = !uart_is_driver_installed((uart_port_t)port);
+    if (installed && uart_driver_install(port, 1024, 0, 0, NULL, 0) != ESP_OK) return NULL;
+    esp_err_t result = uart_param_config(port, &uart_config);
+    if (result == ESP_OK && port != UART_NUM_0)
+        result = uart_set_pin(port, port == 1 ? 17 : 25, port == 1 ? 16 : 26,
+                              UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE);
+    if (result != ESP_OK) { if (installed) uart_driver_delete(port); return NULL; }
     dev->opened = true;
     HDF_LOGI("UART%lu opened at %lubps", (unsigned long)port, (unsigned long)dev->baudRate);
     return (DevHandle)dev;
@@ -57,7 +58,7 @@ DevHandle UartOpen(uint32_t port)
 
 void UartClose(DevHandle handle)
 {
-    if (handle == NULL) return;
+    if (handle != &s_uartDevices[0] && handle != &s_uartDevices[1] && handle != &s_uartDevices[2]) return;
     EspUartDevice *dev = (EspUartDevice *)handle;
     if (dev->port != UART_NUM_0 && dev->opened) {
         uart_driver_delete((uart_port_t)dev->port);
@@ -72,6 +73,7 @@ int32_t UartRead(DevHandle handle, uint8_t *data, uint32_t size)
         return HDF_ERR_INVALID_PARAM;
     }
     EspUartDevice *dev = (EspUartDevice *)handle;
+    if ((dev != &s_uartDevices[0] && dev != &s_uartDevices[1] && dev != &s_uartDevices[2]) || !dev->opened) return HDF_ERR_INVALID_PARAM;
     int len = uart_read_bytes((uart_port_t)dev->port, data, size, pdMS_TO_TICKS(100));
     return (len >= 0) ? (int32_t)len : HDF_FAILURE;
 }
@@ -82,6 +84,7 @@ int32_t UartWrite(DevHandle handle, const uint8_t *data, uint32_t size)
         return HDF_ERR_INVALID_PARAM;
     }
     EspUartDevice *dev = (EspUartDevice *)handle;
+    if ((dev != &s_uartDevices[0] && dev != &s_uartDevices[1] && dev != &s_uartDevices[2]) || !dev->opened) return HDF_ERR_INVALID_PARAM;
     int len = uart_write_bytes((uart_port_t)dev->port, (const char *)data, size);
     return (len >= 0) ? (int32_t)len : HDF_FAILURE;
 }
@@ -92,6 +95,7 @@ int32_t UartSetBaud(DevHandle handle, uint32_t baudRate)
         return HDF_ERR_INVALID_PARAM;
     }
     EspUartDevice *dev = (EspUartDevice *)handle;
+    if ((dev != &s_uartDevices[0] && dev != &s_uartDevices[1] && dev != &s_uartDevices[2]) || !dev->opened) return HDF_ERR_INVALID_PARAM;
     esp_err_t err = uart_set_baudrate((uart_port_t)dev->port, baudRate);
     if (err == ESP_OK) {
         dev->baudRate = baudRate;
@@ -106,8 +110,8 @@ int32_t UartGetBaud(DevHandle handle, uint32_t *baudRate)
         return HDF_ERR_INVALID_PARAM;
     }
     EspUartDevice *dev = (EspUartDevice *)handle;
-    *baudRate = dev->baudRate;
-    return HDF_SUCCESS;
+    if ((dev != &s_uartDevices[0] && dev != &s_uartDevices[1] && dev != &s_uartDevices[2]) || !dev->opened) return HDF_ERR_INVALID_PARAM;
+    return uart_get_baudrate(dev->port, baudRate) == ESP_OK ? HDF_SUCCESS : HDF_FAILURE;
 }
 
 static int32_t HdfUartDriverInit(struct HdfDeviceObject *deviceObject)

@@ -1,0 +1,13 @@
+{
+  "command": "source /home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/export.sh && idf.py -D 'COMPONENTS=main;esp_psram' -B build build",
+  "cwd": "/home/zss/workspace/repo_governance_work/repos/esp32-lab/meterlink/electric_harmony/diagnostics/official_nvs_example",
+  "started_at": "2026-11-04T03:13:07.299568+00:00",
+  "finished_at": "2026-11-04T03:13:26.123816+00:00",
+  "exit_code": 0,
+  "log": "build.log",
+  "hardware_accessed": false,
+  "builtin_components_explicitly_selected": [
+    "main",
+    "esp_psram"
+  ]
+}

@@ -1,154 +1,81 @@
-/*
- * Copyright (c) 2026 OpenHarmony Certification Project
- * Licensed under the Apache License, Version 2.0 (the "License");
- */
-
+/* Copyright (c) 2026 OpenHarmony Certification Project. Apache-2.0. */
 #include "los_queue.h"
 #include "los_config.h"
+#include <stdlib.h>
 #include <string.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
-#include "freertos/semphr.h"
-
-typedef struct {
-    QueueHandle_t xQueue;
-    UINT16 usMaxMsgSize;
-    UINT16 usLen;
-    BOOL inUse;
-} LosQueueEntry;
-
-static LosQueueEntry s_queueTable[LOSCFG_BASE_IPC_QUEUE_LIMIT];
-static SemaphoreHandle_t s_queueTableLock = NULL;
-static BOOL s_queueInitialized = FALSE;
-
-static void InitQueueTableIfNeeded(void)
+#include "adapter_registry.h"
+ADAPTER_REGISTRY(queues, LOSCFG_BASE_IPC_QUEUE_LIMIT);
+UINT32 LOS_QueueCreate(CHAR *name, UINT16 length, UINT32 *id, UINT32 flags, UINT16 size)
 {
-    if (!s_queueInitialized) {
-        s_queueTableLock = xSemaphoreCreateMutex();
-        memset(s_queueTable, 0, sizeof(s_queueTable));
-        s_queueInitialized = TRUE;
-    }
+    (void)name;
+    if (!id) return LOS_ERRNO_QUEUE_PTR_NULL;
+    if (!length || !size || flags || xPortInIsrContext()) return LOS_ERRNO_QUEUE_INVALID;
+    QueueHandle_t q = xQueueCreate(length, size + sizeof(UINT16));
+    if (!q) return LOS_ERRNO_QUEUE_INVALID;
+    *id = adapter_install(&queues, q, size, length);
+    if (!*id) vQueueDelete(q);
+    return *id ? LOS_OK : LOS_ERRNO_QUEUE_INVALID;
 }
-
-UINT32 LOS_QueueCreate(CHAR *pcQueueName, UINT16 usLen, UINT32 *puwQueueID, UINT32 uwFlags, UINT16 usMaxMsgSize)
+UINT32 LOS_QueueDelete(UINT32 id)
 {
-    (void)pcQueueName;
-    (void)uwFlags;
-
-    if (puwQueueID == NULL) {
-        return LOS_ERRNO_QUEUE_PTR_NULL;
-    }
-    if (usLen == 0 || usMaxMsgSize == 0) {
-        return LOS_ERRNO_QUEUE_INVALID;
-    }
-
-    InitQueueTableIfNeeded();
-
-    xSemaphoreTake(s_queueTableLock, portMAX_DELAY);
-    uint32_t allocatedId = 0xFFFFFFFF;
-    for (uint32_t i = 1; i < LOSCFG_BASE_IPC_QUEUE_LIMIT; i++) {
-        if (!s_queueTable[i].inUse) {
-            allocatedId = i;
-            s_queueTable[i].inUse = TRUE;
-            break;
+    QueueHandle_t q = adapter_remove(&queues, id);
+    if (!q) return LOS_ERRNO_QUEUE_INVALID; /* Includes active waiters. */
+    vQueueDelete(q);
+    return LOS_OK;
+}
+UINT32 LOS_QueueWriteCopy(UINT32 id, const VOID *data, UINT32 size, UINT32 timeout)
+{
+    AdapterSlot *s = adapter_acquire(&queues, id);
+    if (!s) return LOS_ERRNO_QUEUE_INVALID;
+    UINT32 result = LOS_ERRNO_QUEUE_INVALID;
+    if (data && size && size <= s->size) {
+        /* Fixed-size FreeRTOS items must never read past a short caller buffer. */
+        unsigned char *item = calloc(1, s->size + sizeof(UINT16));
+        if (item) {
+            UINT16 actual = size;
+            memcpy(item, &actual, sizeof(actual));
+            memcpy(item + sizeof(actual), data, actual);
+            result = xQueueSend(s->handle, item, timeout == LOS_WAIT_FOREVER ? portMAX_DELAY : timeout)
+                == pdTRUE ? LOS_OK : LOS_ERRNO_QUEUE_TIMEOUT;
+            free(item);
         }
     }
-    xSemaphoreGive(s_queueTableLock);
-
-    if (allocatedId == 0xFFFFFFFF) {
-        return LOS_ERRNO_QUEUE_INVALID;
-    }
-
-    s_queueTable[allocatedId].xQueue = xQueueCreate(usLen, usMaxMsgSize);
-    if (s_queueTable[allocatedId].xQueue == NULL) {
-        xSemaphoreTake(s_queueTableLock, portMAX_DELAY);
-        s_queueTable[allocatedId].inUse = FALSE;
-        xSemaphoreGive(s_queueTableLock);
-        return LOS_ERRNO_QUEUE_INVALID;
-    }
-
-    s_queueTable[allocatedId].usLen = usLen;
-    s_queueTable[allocatedId].usMaxMsgSize = usMaxMsgSize;
-
-    *puwQueueID = allocatedId;
-    return LOS_OK;
+    adapter_release(&queues, s, 1);
+    return result;
 }
-
-UINT32 LOS_QueueDelete(UINT32 uwQueueID)
+UINT32 LOS_QueueReadCopy(UINT32 id, VOID *data, UINT32 *size, UINT32 timeout)
 {
-    InitQueueTableIfNeeded();
-    if (uwQueueID == 0 || uwQueueID >= LOSCFG_BASE_IPC_QUEUE_LIMIT) {
-        return LOS_ERRNO_QUEUE_INVALID;
+    AdapterSlot *s = adapter_acquire(&queues, id);
+    if (!s) return LOS_ERRNO_QUEUE_INVALID;
+    UINT32 result = LOS_ERRNO_QUEUE_INVALID;
+    if (data && size && *size >= s->size) {
+        unsigned char *item = malloc(s->size + sizeof(UINT16));
+        if (item) {
+            result = LOS_ERRNO_QUEUE_TIMEOUT;
+            if (xQueueReceive(s->handle, item, timeout == LOS_WAIT_FOREVER ? portMAX_DELAY : timeout) == pdTRUE) {
+                UINT16 actual;
+                memcpy(&actual, item, sizeof(actual));
+                memcpy(data, item + sizeof(actual), actual);
+                *size = actual;
+                result = LOS_OK;
+            }
+            free(item);
+        }
     }
-
-    xSemaphoreTake(s_queueTableLock, portMAX_DELAY);
-    if (!s_queueTable[uwQueueID].inUse) {
-        xSemaphoreGive(s_queueTableLock);
-        return LOS_ERRNO_QUEUE_INVALID;
-    }
-
-    QueueHandle_t q = s_queueTable[uwQueueID].xQueue;
-    s_queueTable[uwQueueID].xQueue = NULL;
-    s_queueTable[uwQueueID].inUse = FALSE;
-    xSemaphoreGive(s_queueTableLock);
-
-    if (q != NULL) {
-        vQueueDelete(q);
-    }
-    return LOS_OK;
+    adapter_release(&queues, s, 1);
+    return result;
 }
-
-UINT32 LOS_QueueRead(UINT32 uwQueueID, VOID *pBufferAddr, UINT32 uwBufferSize, UINT32 uwTimeout)
+UINT32 LOS_QueueInfoGet(UINT32 id, QUEUE_INFO_S *info)
 {
-    InitQueueTableIfNeeded();
-    if (uwQueueID == 0 || uwQueueID >= LOSCFG_BASE_IPC_QUEUE_LIMIT || !s_queueTable[uwQueueID].inUse) {
-        return LOS_ERRNO_QUEUE_INVALID;
-    }
-    if (pBufferAddr == NULL || uwBufferSize < s_queueTable[uwQueueID].usMaxMsgSize) {
-        return LOS_ERRNO_QUEUE_INVALID;
-    }
-
-    TickType_t ticks = (uwTimeout == LOS_WAIT_FOREVER) ? portMAX_DELAY : (TickType_t)uwTimeout;
-    if (xQueueReceive(s_queueTable[uwQueueID].xQueue, pBufferAddr, ticks) == pdTRUE) {
-        return LOS_OK;
-    }
-    return LOS_ERRNO_QUEUE_TIMEOUT;
-}
-
-UINT32 LOS_QueueWrite(UINT32 uwQueueID, VOID *pBufferAddr, UINT32 uwBufferSize, UINT32 uwTimeout)
-{
-    InitQueueTableIfNeeded();
-    if (uwQueueID == 0 || uwQueueID >= LOSCFG_BASE_IPC_QUEUE_LIMIT || !s_queueTable[uwQueueID].inUse) {
-        return LOS_ERRNO_QUEUE_INVALID;
-    }
-    if (pBufferAddr == NULL) {
-        return LOS_ERRNO_QUEUE_INVALID;
-    }
-
-    TickType_t ticks = (uwTimeout == LOS_WAIT_FOREVER) ? portMAX_DELAY : (TickType_t)uwTimeout;
-    if (xQueueSend(s_queueTable[uwQueueID].xQueue, pBufferAddr, ticks) == pdTRUE) {
-        return LOS_OK;
-    }
-    return LOS_ERRNO_QUEUE_TIMEOUT;
-}
-
-UINT32 LOS_QueueInfoGet(UINT32 uwQueueID, QUEUE_INFO_S *pstQueueInfo)
-{
-    InitQueueTableIfNeeded();
-    if (uwQueueID == 0 || uwQueueID >= LOSCFG_BASE_IPC_QUEUE_LIMIT || !s_queueTable[uwQueueID].inUse) {
-        return LOS_ERRNO_QUEUE_INVALID;
-    }
-    if (pstQueueInfo == NULL) {
-        return LOS_ERRNO_QUEUE_PTR_NULL;
-    }
-
-    QueueHandle_t q = s_queueTable[uwQueueID].xQueue;
-    pstQueueInfo->uwQueueID = uwQueueID;
-    pstQueueInfo->usQueueLen = s_queueTable[uwQueueID].usLen;
-    pstQueueInfo->usQueueSize = s_queueTable[uwQueueID].usMaxMsgSize;
-    pstQueueInfo->usReadableCnt = (UINT16)uxQueueMessagesWaiting(q);
-    pstQueueInfo->usWritableCnt = (UINT16)uxQueueSpacesAvailable(q);
-    pstQueueInfo->usQueueHead = 0;
-    pstQueueInfo->usQueueTail = 0;
+    if (!info) return LOS_ERRNO_QUEUE_PTR_NULL;
+    AdapterSlot *s = adapter_acquire(&queues, id);
+    if (!s) return LOS_ERRNO_QUEUE_INVALID;
+    memset(info, 0, sizeof(*info));
+    info->uwQueueID = id; info->usQueueLen = s->capacity; info->usQueueSize = s->size;
+    info->usReadableCnt = uxQueueMessagesWaiting(s->handle);
+    info->usWritableCnt = uxQueueSpacesAvailable(s->handle);
+    adapter_release(&queues, s, 1);
     return LOS_OK;
 }

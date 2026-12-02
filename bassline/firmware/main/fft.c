@@ -102,7 +102,7 @@ void fft_compute(const float *input, float *magnitudes)
 void fft_log_bins(const float *mags, int n_half, float sample_rate,
                   float *out_bins, int n_bins, float f_min, float f_max)
 {
-    if (n_half < 2 || n_bins < 1) {
+    if (!mags || !out_bins || n_half < 2 || n_bins < 1 || sample_rate <= 0) {
         return;
     }
     if (f_min < 1.0f) {
@@ -112,6 +112,9 @@ void fft_log_bins(const float *mags, int n_half, float sample_rate,
         f_max = sample_rate * 0.5f;
     }
 
+    if (f_max > sample_rate * 0.5f) f_max = sample_rate * 0.5f;
+    if (f_min >= f_max) f_min = f_max * 0.5f;
+
     float bin_hz = sample_rate / (float)(n_half * 2);
     float ratio = f_max / f_min;
 
@@ -120,6 +123,7 @@ void fft_log_bins(const float *mags, int n_half, float sample_rate,
         float f1 = f_min * powf(ratio, (float)(i + 1) / (float)n_bins);
         int b0 = (int)(f0 / bin_hz);
         int b1 = (int)(f1 / bin_hz);
+        if (b0 >= n_half) b0 = n_half - 1;
         if (b0 < 1) {
             b0 = 1; /* skip DC */
         }

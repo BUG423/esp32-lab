@@ -1,0 +1,61 @@
+{
+  "generated_at": "2026-11-05",
+  "scope": "local engineering preflight before official PowerHarmony SDK acquisition",
+  "official_phm_sdk_available": false,
+  "official_xts_available": false,
+  "official_certification_status": "not_started",
+  "board_identity": {
+    "development_board": "ESP32-S3-WROOM-1-N16R8",
+    "flash_bytes_observed": 16777216,
+    "psram_bytes_observed": 8388608,
+    "guide_chip_entry": "ESP32-S3FN8",
+    "center_confirmation_required": true
+  },
+  "local_checks": [
+    {
+      "name": "protocol and queue host tests",
+      "result": "passed",
+      "command": "bash meterlink/tests/run_host_tests.sh",
+      "scope": "host tests; not official XTS"
+    },
+    {
+      "name": "OpenHarmony IoT HAL host checks",
+      "result": "passed",
+      "command": "bash meterlink/electric_harmony/tests/run_iot_hal_host_tests.sh",
+      "scope": "IDF doubles with sanitizer; not official PHM runtime"
+    },
+    {
+      "name": "ESP-IDF engineering baseline build",
+      "result": "passed",
+      "command": "idf.py -B build_cert_preflight build",
+      "scope": "ESP-IDF/FreeRTOS baseline; not PHM firmware"
+    }
+  ],
+  "build_artifacts": {
+    "app": {
+      "path": "meterlink/electric_harmony/build_cert_preflight/meterlink_eh_port.bin",
+      "bytes": 974768,
+      "sha256": "781938a3e078e283f53446415275d6a7d53dfdab787f79355760182129717813"
+    },
+    "bootloader": {
+      "path": "meterlink/electric_harmony/build_cert_preflight/bootloader/bootloader.bin",
+      "bytes": 21056,
+      "sha256": "be0a177050c83e570b4523f0225623bfe56c225b16f655c093167cd1605bba15"
+    },
+    "partition_table": {
+      "path": "meterlink/electric_harmony/build_cert_preflight/partition_table/partition-table.bin",
+      "bytes": 3072,
+      "sha256": "73219d0bb5c4ae9cc729852f89d323a006c74b4051c98bbec777220197ddfaad"
+    }
+  },
+  "blocking_gaps": [
+    "official PHM SDK and XTS not obtained",
+    "ESP32-S3-WROOM-1-N16R8 versus ESP32-S3FN8 support not confirmed in writing",
+    "Flash/NVS reliability root cause unresolved",
+    "formal company/product/material category data not frozen",
+    "security signing, open-source compliance and institutional test reports not complete"
+  ],
+  "hardware_actions": [],
+  "flash_actions": [],
+  "external_messages_sent": false
+}

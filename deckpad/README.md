@@ -1,108 +1,23 @@
-# 🎛️ DeckPad
+# DeckPad — BLE 实体宏键盘
 
-**A BLE macro keypad / streaming console for ¥20.** Press a key, the shortcut fires.
+一到四个实体按钮控制三层、每层四个宏槽；按钮 0 长按 600 ms 切层。默认 GPIO0、4、16、17，按钮另一端接 GND。状态 LED 默认 GPIO2。仅支持经典 ESP32 的当前 BLE HID 配置。
 
-Phone, tablet, computer — anything that supports a BLE keyboard works. Edit macros from the web page anytime;
-NVS keeps them across power loss.
+手机/电脑通过 BLE 连接 `DeckPad`。网页配置使用独立 `DeckPad-XXXX` SoftAP，地址 `192.168.4.1`，默认密码 `deckpad123`，可在 `DECKPAD_AP_PASSWORD` 修改。删除了原先无效的 STA 网络配置项；该项目当前只提供配置 AP。
 
-[中文文档](./README_zh.md) · [Architecture](./docs/architecture.md)
+重构补齐广播与断线重新广播，修正 HID 六键报告长度；新增常用 ASCII 标点映射，文本按 US 键盘布局发送，中文/其他输入法布局不属于该映射。宏执行使用互斥和配置快照，HTTP 校验索引、层、字段类型、键码与长度；缺失索引不会误触宏 0。按键防抖后再区分短按/长按。
 
----
+上板核对：先在空白文本编辑器测试四个按钮、三层、组合键及 `Hello!` 和标点；断开 BLE 再连接，确认设备仍可发现。测试修改宏时正在执行另一个宏，报告不应交错。一次宏执行期间按钮扫描可能受执行时间影响；目前不提供宏并行执行、Unicode 输入或消费级配对管理界面。
 
-## ✨ Features
+## 配置、构建与验证
 
-| | |
-|---|---|
-| 🎹 **BLE HID keyboard** | standard keyboard protocol, works on Win/Mac/Android/iOS |
-| ⌨️ **4 macro keys** | physical buttons *and* web clicks both trigger |
-| 🧅 **3 macro layers** | long-press key 0 to cycle L0 streaming / L1 volume / L2 transport |
-| 🎵 **Multimedia keys** | volume, mute, play/pause, next/prev track (HID consumer) |
-| 🌐 **Web config page** | SoftAP direct connect `192.168.4.1`, macros apply instantly |
-| 💾 **NVS persistence** | macros and current layer survive power loss |
-| 📦 **Minimal BOM** | 1 ESP32 + 4 buttons |
-
----
-
-## 🧰 Hardware
-
-| Part | Notes | Price |
-|---|---|---|
-| ESP32 DevKit | any | ¥15 |
-| Tactile switches ×4 | GPIO 0 / 4 / 16 / 17 (change in menuconfig) | ¥1 |
-
-Wiring: one side of each button to GPIO, the other to GND (internal pull-up).
-
----
-
-## 🚀 Quick start
+在仓库根目录执行：
 
 ```bash
-cd firmware
-. ../../esp/esp-idf/export.sh
-idf.py set-target esp32
-idf.py menuconfig     # button GPIOs / BLE name
-idf.py build flash monitor
+./build_all.sh deckpad --menuconfig
+./build_all.sh deckpad
+./build_all.sh deckpad --flash /dev/ttyUSB0
 ```
 
-1. On phone/computer open **Bluetooth settings** → find `DeckPad` → pair
-2. Join the WiFi hotspot `DeckPad-XXXX` (no password)
-3. Open `http://192.168.4.1` to edit macros
-4. Press a key or click a web button → shortcut fires
+使用 ESP-IDF v5.5.1，目标 ESP32。构建目录为 `firmware/build/esp32-default/`；其他配置需在所有命令中保持相同 `--profile`。本轮已做交叉编译，未连接实体设备；具体结果见 [重构核对记录](../docs/refactor-review-2026-10-15.md)。
 
----
-
-## 🎯 Default macros
-
-| Slot | Name | Default action |
-|---|---|---|
-| 0 | Mute Mic | Ctrl+Shift+M |
-| 1 | Action 2 | Ctrl+Shift+Z |
-| 2 | Hello Text | send text |
-| 3 | Copy | Ctrl+C |
-
-**Streaming scenario:** slot 0 mutes the mic, slot 1 switches scenes, slot 2 sends a fixed chat line, slot 3 copies a link.
-
----
-
-## 🔑 HID keycode cheat sheet
-
-| Key | Code |
-|---|---|
-| a-z | 4-29 |
-| 1-9 | 30-38 |
-| 0 | 39 |
-| Enter | 40 |
-| Space | 44 |
-| Modifiers | 1=Ctrl · 2=Shift · 4=Alt |
-
----
-
-## 📁 Layout
-
-```
-deckpad/
-└── firmware/main/
-    ├── bt_hid.c      BLE HID keyboard protocol
-    ├── macros.c      macro storage + NVS
-    ├── buttons.c     physical buttons
-    ├── web_server.c  config page API
-    └── web/index.html
-```
-
----
-
-## 🗺️ Roadmap
-
-- [x] BLE HID keyboard
-- [x] Web macro editor + NVS
-- [ ] OLED showing current macro
-- [ ] Rotary encoder (volume)
-- [x] Layers (long-press to switch macro groups)
-- [x] Multimedia keys (volume / play)
-- [ ] 3D-printed case
-
----
-
-## License
-
-MIT
+许可保留原项目 [LICENSE](LICENSE)。

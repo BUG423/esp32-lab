@@ -4,6 +4,7 @@ idf_component_register(
     INCLUDE_DIRS
         "include"
     REQUIRES
+        adapter_support
         nvs_flash
         freertos
         hilog_lite

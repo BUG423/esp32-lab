@@ -25,10 +25,7 @@ void app_main(void)
     ESP_LOGI(TAG, "============================");
 
     esp_err_t r = nvs_flash_init();
-    if (r == ESP_ERR_NVS_NO_FREE_PAGES || r == ESP_ERR_NVS_NEW_VERSION_FOUND) {
-        ESP_ERROR_CHECK(nvs_flash_erase());
-        r = nvs_flash_init();
-    }
+    /* Preserve user data; incompatible NVS requires explicit recovery. */
     ESP_ERROR_CHECK(r);
 
     ESP_ERROR_CHECK(macros_init());

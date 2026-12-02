@@ -1,0 +1,321 @@
+{
+  "recorded_at": "2026-11-04T03:15:01.614263+00:00",
+  "experiment": "Unmodified official ESP-IDF nvs_rw_value application, isolated fresh NVS partition, no MeterLink application/probes/HAL",
+  "project_path": "/home/zss/workspace/repo_governance_work/repos/esp32-lab/meterlink/electric_harmony/diagnostics/official_nvs_example",
+  "build_path": "/home/zss/workspace/repo_governance_work/repos/esp32-lab/meterlink/electric_harmony/diagnostics/official_nvs_example/build",
+  "manifest_path": "/home/zss/workspace/repo_governance_work/repos/esp32-lab/meterlink/electric_harmony/diagnostics/official_nvs_example/manifest.json",
+  "prepared_by": "/root/dianhong_sdk_source",
+  "hardware_accessed_by_preparer": false,
+  "flashed_by_preparer": false,
+  "sdk": {
+    "path": "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf",
+    "tag": "v5.5.1",
+    "commit": "fcae32885b0296b32044cb99ecbdc50d98dddb83",
+    "shared_sdk_changed": false,
+    "official_phm_sdk": false
+  },
+  "prior_equivalent_physical_test_search": {
+    "found": false,
+    "searched": [
+      "meterlink/electric_harmony/diagnostics",
+      "meterlink/electric_harmony/results",
+      "meterlink/docs"
+    ],
+    "limit": "No equivalent official minimal physical-board run was found in these local records. Prior Linux NVS host reproductions and custom app/probe runs are not equivalent."
+  },
+  "upstream_files": {
+    "CMakeLists.txt": {
+      "sha256": "6ede7788539bcf008f1bcbf2188edeacaddd5cea4bb33fc6b7534be6b66fa832",
+      "bytes": 371,
+      "upstream_path": "examples/storage/nvs/nvs_rw_value/CMakeLists.txt",
+      "byte_identical_to_sdk_worktree": true,
+      "byte_identical_to_commit": true,
+      "source_url": "https://github.com/espressif/esp-idf/blob/fcae32885b0296b32044cb99ecbdc50d98dddb83/examples/storage/nvs/nvs_rw_value/CMakeLists.txt"
+    },
+    "main/CMakeLists.txt": {
+      "sha256": "188c27c4d29678e376fe04ed39f420c7c4e3287da1f557cb37213b67faa0a661",
+      "bytes": 143,
+      "upstream_path": "examples/storage/nvs/nvs_rw_value/main/CMakeLists.txt",
+      "byte_identical_to_sdk_worktree": true,
+      "byte_identical_to_commit": true,
+      "source_url": "https://github.com/espressif/esp-idf/blob/fcae32885b0296b32044cb99ecbdc50d98dddb83/examples/storage/nvs/nvs_rw_value/main/CMakeLists.txt"
+    },
+    "main/nvs_value_example_main.c": {
+      "sha256": "ecaa14df2632d48fe570db6314201e6c3320bcdd359c66862f30b54102f43fee",
+      "bytes": 4888,
+      "upstream_path": "examples/storage/nvs/nvs_rw_value/main/nvs_value_example_main.c",
+      "byte_identical_to_sdk_worktree": true,
+      "byte_identical_to_commit": true,
+      "source_url": "https://github.com/espressif/esp-idf/blob/fcae32885b0296b32044cb99ecbdc50d98dddb83/examples/storage/nvs/nvs_rw_value/main/nvs_value_example_main.c"
+    },
+    "UPSTREAM_README.md": {
+      "sha256": "98f23e63c6e6c403ef5abc4ade274ae74137cb9f7995a547930fc89e6f98b76f",
+      "bytes": 2519,
+      "upstream_path": "examples/storage/nvs/nvs_rw_value/README.md",
+      "byte_identical_to_sdk_worktree": true,
+      "byte_identical_to_commit": true,
+      "source_url": "https://github.com/espressif/esp-idf/blob/fcae32885b0296b32044cb99ecbdc50d98dddb83/examples/storage/nvs/nvs_rw_value/README.md"
+    }
+  },
+  "license": "Official main retains SPDX Unlicense OR CC0-1.0 and its public-domain/CC0 notice verbatim.",
+  "build": {
+    "command": "source /home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/export.sh && idf.py -D 'COMPONENTS=main;esp_psram' -B build build",
+    "cwd": "/home/zss/workspace/repo_governance_work/repos/esp32-lab/meterlink/electric_harmony/diagnostics/official_nvs_example",
+    "started_at": "2026-11-04T03:13:07.299568+00:00",
+    "finished_at": "2026-11-04T03:13:26.123816+00:00",
+    "exit_code": 0,
+    "log": "build.log",
+    "hardware_accessed": false,
+    "builtin_components_explicitly_selected": [
+      "main",
+      "esp_psram"
+    ]
+  },
+  "build_selection": {
+    "command_line_components": [
+      "main",
+      "esp_psram"
+    ],
+    "reason": "The untouched official root CMake enables MINIMAL_BUILD and main only requires nvs_flash; selecting builtin esp_psram explicitly is required to retain PSRAM Kconfig and startup initialization. No extra component or source was created.",
+    "initial_build_without_psram_rejected": true,
+    "initial_build_log": "initial-without-psram-build.log",
+    "official_source_and_both_CMake_unchanged": true
+  },
+  "effective_config_verified": {
+    "IDF_TARGET": "esp32s3",
+    "ESPTOOLPY_FLASHSIZE": "16MB",
+    "ESPTOOLPY_FLASHMODE": "dio",
+    "ESPTOOLPY_FLASHFREQ": "40m",
+    "SPIRAM": true,
+    "SPIRAM_MODE_OCT": true,
+    "SPIRAM_SPEED": 40,
+    "SPIRAM_BOOT_INIT": true,
+    "SPIRAM_MEMTEST": true,
+    "SPI_FLASH_ROM_IMPL": false,
+    "SPI_FLASH_VERIFY_WRITE": true,
+    "SPI_FLASH_LOG_FAILED_WRITE": true,
+    "NVS_ENCRYPTION": false,
+    "SECURE_FLASH_ENC_ENABLED": false,
+    "SPI_FLASH_AUTO_SUSPEND": false
+  },
+  "psram_capacity_boundary": "Octal auto-detect configured; actual 8 MiB presence/capacity and 40 MHz startup must be confirmed from physical boot log. Compilation alone does not prove the module size.",
+  "component_graph": {
+    "components": [
+      "app_update",
+      "bootloader",
+      "bootloader_support",
+      "cxx",
+      "efuse",
+      "esp_app_format",
+      "esp_bootloader_format",
+      "esp_common",
+      "esp_driver_gpio",
+      "esp_hw_support",
+      "esp_mm",
+      "esp_partition",
+      "esp_pm",
+      "esp_psram",
+      "esp_rom",
+      "esp_security",
+      "esp_system",
+      "esp_timer",
+      "esptool_py",
+      "freertos",
+      "hal",
+      "heap",
+      "log",
+      "main",
+      "mbedtls",
+      "newlib",
+      "nvs_flash",
+      "partition_table",
+      "pthread",
+      "soc",
+      "spi_flash",
+      "xtensa"
+    ],
+    "paths": [
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/app_update",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/bootloader",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/bootloader_support",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/cxx",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/efuse",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/esp_app_format",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/esp_bootloader_format",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/esp_common",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/esp_driver_gpio",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/esp_hw_support",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/esp_mm",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/esp_partition",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/esp_pm",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/esp_psram",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/esp_rom",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/esp_security",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/esp_system",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/esp_timer",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/esptool_py",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/freertos",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/hal",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/heap",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/log",
+      "/home/zss/workspace/repo_governance_work/repos/esp32-lab/meterlink/electric_harmony/diagnostics/official_nvs_example/main",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/mbedtls",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/newlib",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/nvs_flash",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/partition_table",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/pthread",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/soc",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/spi_flash",
+      "/home/zss/workspace/repo_governance_work/archive_esp32/esp/esp-idf/components/xtensa"
+    ],
+    "foreign_or_custom_components": [],
+    "custom_flash_wrap_or_probe_or_nvs_overlay_found": false,
+    "stock_IDF_runtime_wrappers": "SDK standard runtime/C++ wrappers remain; no custom esp_partition_write wrap exists."
+  },
+  "partitions": {
+    "nvs": {
+      "address": "0xf20000",
+      "size": "0x6000",
+      "exclusive_end": "0xf26000",
+      "auto_erase_boundary": "Official example can erase default nvs on NO_FREE_PAGES/NEW_VERSION_FOUND; with this table that is only the newly reserved region."
+    },
+    "phy_init": {
+      "address": "0xf000",
+      "size": "0x1000"
+    },
+    "factory": {
+      "address": "0x10000",
+      "size": "0x200000"
+    },
+    "preserve_unlisted_existing_storage": [
+      {
+        "name": "original_nvs",
+        "address": "0x9000",
+        "size": "0x6000"
+      },
+      {
+        "name": "eh_nvs",
+        "address": "0xf00000",
+        "size": "0x6000"
+      },
+      {
+        "name": "eh_scratch",
+        "address": "0xf10000",
+        "size": "0x2000"
+      }
+    ],
+    "flash_artifacts_touch_only_offsets": [
+      "0x0",
+      "0x10000",
+      "0x8000"
+    ],
+    "no_whole_chip_erase": "Do not execute the upstream README erase-flash suggestion for this protected-region experiment."
+  },
+  "preflash_condition": {
+    "owner": "/root/devboard_port_impl_nov4",
+    "required": "Verify COM9 identity and read the full0xf20000/0x6000 region as all FF before installing this partition table. Stop if not erased; do not erase unrelated storage.",
+    "external_check_reference": "meterlink/electric_harmony/results/20261104/official-nvs-fresh-region-check.json",
+    "note": "The hardware operator reported this check independently; this preparer did not access any serial port."
+  },
+  "official_example_actual_behavior": {
+    "namespace": "storage",
+    "writes_fixed_i32_counter": 42,
+    "writes_string": "Hello from NVS!",
+    "reads_before_commit_on_same_handle": true,
+    "deletes_counter_before_commit": true,
+    "reopens_after_commit": false,
+    "reads_persistent_data_before_rewriting_on_next_boot": false,
+    "boot_counter_test": false,
+    "upstream_README_mismatch": "The copied README still describes a restart counter; the actual pinned main writes fixed42 and deletes it. The source was preserved rather than edited to match that text."
+  },
+  "strict_observation_criteria": {
+    "required_markers": [
+      "Opening Non-Volatile Storage (NVS) handle",
+      "Read counter = 42",
+      "Read string: Hello from NVS!",
+      "NVS handle closed.",
+      "Returned to app_main"
+    ],
+    "failure_markers": [
+      "Bad write",
+      "Failed to write",
+      "Failed to erase",
+      "Failed to commit",
+      "Error (",
+      "assert failed",
+      "abort()",
+      "Guru Meditation"
+    ],
+    "warning_boundary": "Neither Returned to app_main alone nor common-command ESP_OK is acceptance. Inspect native VERIFY output and the complete startup/read/write log.",
+    "not_proven_even_if_passes": [
+      "cross-reset persistence and reopen correctness",
+      "the original application trigger or its cause",
+      "all Flash addresses/data patterns and sustained operation",
+      "absence of a board-specific supply/Flash issue",
+      "native PHM runtime compatibility or certification"
+    ]
+  },
+  "physical_test_owner_and_limit": "Hardware operator owns COM9 and will perform a bounded first startup plus at most two explicit resets, then restore the saved diagnostic0.2.6 image and verify communication. This manifest records a compiled candidate, not hardware results.",
+  "artifacts": {
+    "build/nvs_rw_value.bin": {
+      "sha256": "00e2b5dda28ac9deb7696dbe77e4372e9f5b9f93bd61745b118187151aa87606",
+      "bytes": 210880
+    },
+    "build/nvs_rw_value.elf": {
+      "sha256": "aec94ec33345585afcc390078693714903b0f325bb05a4df8bda3b98c678771b",
+      "bytes": 3969100
+    },
+    "build/bootloader/bootloader.bin": {
+      "sha256": "04f64903fe125a52e4f274a681fe5129a199bbf712393087dc7aee7245277425",
+      "bytes": 21056
+    },
+    "build/partition_table/partition-table.bin": {
+      "sha256": "74defa11856b3d114f33da9b8ec040d2b303c117aeaa329c535a3b3dfa1b5f35",
+      "bytes": 3072
+    },
+    "build/flasher_args.json": {
+      "sha256": "5344b97f99247320a995aa7845f0e60ec53bcb7c7435154db8f7d33a0c42f3e8",
+      "bytes": 917
+    },
+    "sdkconfig": {
+      "sha256": "601cfa317431c1c2abf7ef72298b33664e28575fbea43cecf55efbdb170038b5",
+      "bytes": 47093
+    },
+    "sdkconfig.defaults": {
+      "sha256": "15327ed6ac1e95d4aa11e3979f71b864e9b8923cee769f9278492222ac9949f5",
+      "bytes": 566
+    },
+    "partitions.csv": {
+      "sha256": "454f1d4f8128abcee040437d0717bd864a5acff941b102a47a8fcd19020f9bc8",
+      "bytes": 212
+    },
+    "build/config/sdkconfig.json": {
+      "sha256": "cc379db00036586d5995a9894207d29c850ba6523e2b1a0fedb3d02acd0a2077",
+      "bytes": 38969
+    },
+    "build/project_description.json": {
+      "sha256": "4b45c7deb5c47df036e5184e62c113e3d3b1b2df0e89ff067e3407bd927526e3",
+      "bytes": 129670
+    },
+    "build/compile_commands.json": {
+      "sha256": "48b01626c92c66d29f5262de52392eaedf0e45b021f31f03f5c1aac107b9118d",
+      "bytes": 3671811
+    },
+    "build/build.ninja": {
+      "sha256": "32085b51f5b83badca9a3f7906fb10b6ea31def86eae812e4c63388e6d582cd5",
+      "bytes": 4039584
+    },
+    "build/nvs_rw_value.map": {
+      "sha256": "c2b2bfede059ed52e772f3d4d15b051e6782ec618e6a1497722edf1725d7a63d",
+      "bytes": 2765891
+    },
+    "build.log": {
+      "sha256": "2af1fdf2376c143794027850c0a7850079e03bd993cb3e69bb63c6117065776c",
+      "bytes": 70226
+    },
+    "build-result.json": {
+      "sha256": "70772ad4fbec3fd1b57ef56d492d957bdc7ad938691d0e4efbf28c913de26ad9",
+      "bytes": 542
+    }
+  }
+}

@@ -1,0 +1,6 @@
+"""Transport port used by the voice engine; no web framework dependency."""
+from typing import Protocol
+
+class VoiceSocket(Protocol):
+    async def send_text(self, text: str) -> None: ...
+    async def send_bytes(self, pcm: bytes) -> None: ...

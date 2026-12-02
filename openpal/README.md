@@ -1,180 +1,62 @@
 # OpenPal
 
-[![ESP-IDF 5.5](https://img.shields.io/badge/ESP--IDF-5.5-E7352C)](https://docs.espressif.com/projects/esp-idf/)
-[![Protocol v2](https://img.shields.io/badge/Voice_Protocol-v2-22D3EE)](./docs/architecture.md)
-[![FastAPI](https://img.shields.io/badge/Server-FastAPI-009688)](./server)
-[![Tests](https://img.shields.io/badge/tests-21_passed-22C55E)](./server/tests)
+A physical, self-hosted voice terminal with replaceable providers and transports. **INMP441 microphone + PTT button + MAX98357A speaker are the hardware core.** The dashboard is an optional diagnostic client.
 
-OpenPal is a small, self-hosted AI voice terminal. A browser or ESP32 streams
-audio to a Python server that connects ASR, an LLM, function tools, and TTS.
-It favors readable code, LAN deployment, and explicit capability reporting.
-It is not a fork of xiaozhi-esp32.
+OpenPal reuses the [XiaoZhi WebSocket protocol](https://github.com/78/xiaozhi-esp32/blob/main/docs/websocket.md) through an Opus adapter. It does not vendor the upstream firmware or claim its complete feature set. [中文说明](README_zh.md) · [Architecture](docs/architecture.md) · [Compatibility](docs/compare-xiaozhi.md)
 
-[中文](./README_zh.md) · [Architecture and protocol](./docs/architecture.md) · [XiaoZhi comparison](./docs/compare-xiaozhi.md)
+## Hardware first
 
-![OpenPal live conversation, mood, and service readiness](../docs/images/openpal-preview.svg)
+| Signal | ESP32 default GPIO | ESP32-S3 default GPIO |
+| --- | ---: | ---: |
+| INMP441 BCLK / WS / SD | 14 / 15 / 32 | 14 / 15 / 16 |
+| MAX98357A BCLK / LRC / DIN | 26 / 25 / 22 | 17 / 18 / 21 |
+| PTT to ground | 4 | 4 |
+| Optional LED | 2 | 2 |
 
-## System at a glance
+Use 3.3 V for INMP441, L/R to GND for the left slot, a suitable speaker/amplifier supply and common ground. Verify the pin map against your actual board, especially modules with flash/PSRAM pins. Menuconfig validates basic GPIO capabilities and duplicate assignments at boot. Separate I2S controllers handle microphone RX and speaker TX.
 
-```mermaid
-flowchart LR
-    subgraph CLIENTS[Interaction clients]
-        WEB[Browser<br/>record / captions / playback]
-        ESP[ESP32<br/>PTT / LED / I2S]
-    end
-
-    subgraph SERVER[OpenPal Server]
-        WS[WebSocket v2<br/>control + PCM chunks]
-        SESSION[Isolated session<br/>history / mood / cancellation]
-        ASR[ASR]
-        LLM[LLM + function tools]
-        TTS[TTS]
-    end
-
-    WEB <--> WS
-    ESP <--> WS
-    WS --> SESSION
-    SESSION --> ASR --> LLM --> TTS
-    TTS --> WS
-    LLM -. text and state .-> WS
-
-    classDef edge fill:#082f49,stroke:#22d3ee,color:#ecfeff;
-    classDef core fill:#172554,stroke:#818cf8,color:#eef2ff;
-    class WEB,ESP edge;
-    class WS,SESSION,ASR,LLM,TTS core;
-```
-
-| I/O | Session experience | Current boundary |
-|:---|:---|:---|
-| ✅ Browser and ESP32 clients | ✅ Context isolated per connection | 🧭 Wake word / device VAD |
-| ✅ Bidirectional PCM16 streaming | ✅ Inference, synthesis, and playback can be interrupted | 🧭 Opus / jitter buffer |
-| ✅ Honest provider readiness | ✅ Mood drives replies and LED state | 🧭 Authentication / OTA / durable memory |
-
-## What works
-
-- Text chat with a zero-key `toy-brain` demo.
-- Browser recording when ASR is configured; text still works when it is not.
-- Streamed ESP32 push-to-talk input and streamed PCM playback.
-- Per-connection history, mood, and cancellable turns—no conversation broadcast.
-- A small valence/arousal personality model and OpenAI-compatible function calls.
-
-Wake words, Opus, authentication, OTA, durable memory, and the MCP protocol are
-not implemented yet. Do not expose the current server directly to the public Internet.
-
-## Browser quick start
+From the repository root:
 
 ```bash
-cd server
+./build_all.sh openpal --menuconfig
+./build_all.sh openpal --flash /dev/ttyUSB0
+# Or use the same --target esp32s3 for configuration and build/flash.
+./build_all.sh openpal --profile minimal --menuconfig
+./build_all.sh openpal --profile minimal
+```
+
+Set Wi-Fi, `ws://<server-LAN-IP>:8080/ws`, optional device token and GPIOs. The minimal profile removes the LED, reduces the playback buffer to 8 KiB and optimizes size; it retains recording, playback and PTT. Press to record, release to submit, press again to interrupt. The recording limit defaults to 15 seconds. Wi-Fi reconnection continues in the background.
+
+## Server
+
+```bash
+cd openpal/server
 python3 -m venv .venv
-source .venv/bin/activate
+. .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env
+# Configure real ASR and TTS in .env before using the physical voice loop.
 python -m pal_server.main
 ```
 
-Open <http://localhost:8080>. With the default `PAL_ASR_PROVIDER=disabled`, the
-microphone button is disabled honestly; typing still exercises the complete
-session, LLM demo, mood, and tool path.
+The example starts in diagnostic mode: ASR disabled and TTS silent. Text/demo responses do not prove hardware voice operation. Configure either an OpenAI-compatible ASR endpoint or `whisper_local` with separately installed `faster-whisper`. Choose an OpenAI-compatible TTS endpoint, or install `requirements-voice.txt` plus system `ffmpeg` and select `PAL_TTS_PROVIDER=edge`. The LLM accepts a compatible Chat Completions endpoint, including local services. Empty LLM credentials enable a limited demo response engine. `/api/status` reports configured capability; network/provider availability still needs a real call.
 
-For voice input, configure an OpenAI-compatible Whisper endpoint:
+Set `PAL_DEVICE_TOKEN` to the same URL-safe token in firmware and server. Browser diagnostics have a token field stored only in that tab's session storage. Native devices and XiaoZhi use `Authorization: Bearer ...`; browsers use WebSocket subprotocols. Use TLS (`wss`) when credentials traverse an untrusted network.
 
-```bash
-export PAL_ASR_PROVIDER=openai
-export PAL_ASR_API_KEY=sk-...
-```
+Optional features are independent: `PAL_ENABLE_DASHBOARD`, `PAL_ENABLE_PERSONALITY`, `PAL_ENABLE_TOOLS`, `PAL_ENABLED_TOOLS` (JSON list), and `PAL_ENABLE_XIAOZHI`. `PAL_TURN_TIMEOUT_SECONDS` bounds a complete turn. History is isolated per device; aggregate `/api/history` remains disabled by default.
 
-Or set `PAL_ASR_PROVIDER=whisper_local` and install `faster-whisper`. Default
-Edge TTS also needs Internet access, the `edge-tts` package, and `ffmpeg`.
-`/api/status` and the dashboard report actual provider readiness.
+## Existing XiaoZhi devices
 
-## LLM configuration
+Install system `libopus` on the server and configure an existing compatible XiaoZhi firmware's custom WebSocket URL to `ws://<server>:8080/xiaozhi/v1/`, with the same bearer token if enabled. Use **manual PTT listening**. The adapter negotiates Opus mono, versions 1/2/3, rates 8/12/16/24/48 kHz and 20/40/60 ms frames; STT, LLM emotion, TTS events and abort translate into the same session pipeline.
 
-```bash
-# DeepSeek
-export PAL_LLM_BASE_URL=https://api.deepseek.com/v1
-export PAL_LLM_API_KEY=sk-xxx
-export PAL_LLM_MODEL=deepseek-chat
+The native OpenPal firmware connects to `/ws` using PCM16LE and does not contain Opus. The XiaoZhi adapter runs Opus on the server. OTA/bootstrap discovery, automatic VAD/wake-word behavior, MCP device control, AEC, BLE provisioning and durable conversation memory are outside this implementation. Configure the custom URL through the chosen upstream firmware's own mechanism. No automatic activation service is provided.
 
-# Local Ollama
-export PAL_LLM_BASE_URL=http://127.0.0.1:11434/v1
-export PAL_LLM_API_KEY=ollama
-export PAL_LLM_MODEL=qwen2.5:7b
-```
+## Structure and extension
 
-The endpoint must support OpenAI Chat Completions. Function calling is used
-for time, weather, jokes, arithmetic, volatile notes, and LED commands. This
-tool registry is not an MCP implementation.
+`board` validates wiring; `pal_state` owns portable transition rules; `pal_controller` serializes physical interactions. `pal_audio`, `pal_network`, and `pal_transport` are separate IDF components. Driver callbacks enqueue owned, bounded data. Interruption cancels queued playback and suppresses old replies until the server acknowledges it.
 
-## ESP32 hardware
+On the server, `main.py` composes HTTP/auth, `protocol.py` implements bounded PCM sessions, and `xiaozhi.py` translates the external wire format. `session.py` depends on a small socket port and an injectable `VoicePipeline`, whose ASR/chat/TTS/sample-rate functions can be replaced independently. Tools receive a session-scoped sender and have no import cycle back into the application.
 
-The continuously built target is classic ESP32 with ESP-IDF 5.5. Defaults are
-configurable under `OpenPal Configuration` in `idf.py menuconfig`.
+Run `python -m pytest -q` from the repository root after installing `requirements-dev.txt`. Tests include actual libopus encode/decode, all three wire formats, session isolation, authentication, malformed audio, timeout and interruption. ESP32 and S3 cross-compiles are covered separately. Physical acoustic quality, wiring, power, speaker underruns and upstream device interoperability require the [hardware acceptance checklist](../docs/refactor-review-2026-10-15.md).
 
-| Module | Signal | Default GPIO |
-|---|---|---:|
-| INMP441 | BCLK / WS / SD | 14 / 15 / 32 |
-| INMP441 | L/R | GND (left channel) |
-| MAX98357A | BCLK / LRC / DIN | 26 / 25 / 22 |
-| PTT button | GPIO to GND | 4 |
-| Status LED | output | 2 |
-
-All modules must share ground. The microphone uses I2S1 RX with 32-bit slots
-at 16 kHz; the amplifier uses independent I2S0 TX and follows each reply's
-declared PCM16 sample rate.
-
-```bash
-cd firmware
-idf.py set-target esp32
-idf.py menuconfig       # Wi-Fi, ws://<server-LAN-IP>:8080/ws, and pins
-idf.py build
-idf.py flash monitor
-```
-
-Hold PTT to talk and release to transcribe. Pressing PTT during inference,
-synthesis, or playback interrupts the old turn. The default utterance limit is
-15 seconds on both device and server.
-
-## Protocol v2
-
-JSON text frames carry control messages. Binary frames carry mono PCM16LE,
-normally 16 kHz upstream and 24 kHz downstream. A reply is framed by
-`reply_start`, binary chunks, and `reply_end`; it is never embedded as a large
-Base64 JSON value. See [architecture.md](./docs/architecture.md).
-
-PCM is deliberately easy to inspect, but costs about 256 kbit/s at 16 kHz.
-Opus and a jitter buffer remain roadmap work.
-
-```mermaid
-sequenceDiagram
-    participant C as Browser / ESP32
-    participant S as OpenPal Server
-    participant A as ASR
-    participant L as LLM + tools
-    participant T as TTS
-
-    C->>S: audio_start + PCM16 chunks
-    C->>S: audio_end
-    S->>A: complete utterance
-    A-->>S: transcript
-    S->>L: session context + mood
-    L-->>S: reply / function call
-    S->>T: reply text
-    S-->>C: reply_start
-    loop Streaming playback
-        T-->>S: PCM16 chunk
-        S-->>C: binary audio frame
-    end
-    S-->>C: reply_end
-    Note over C,S: A new PTT turn sends interrupt and cancels stale work/playback
-```
-
-## Verification
-
-```bash
-cd server && pytest -q
-cd ../firmware && idf.py build
-```
-
-## License
-
-MIT
+License: existing [MIT](LICENSE).

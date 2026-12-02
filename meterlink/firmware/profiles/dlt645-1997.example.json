@@ -1,0 +1,15 @@
+{
+  "enabled": false,
+  "meter_id": "replace-with-meter-id",
+  "revision": "example-1997-1",
+  "interface": "rs485",
+  "protocol": "dlt645_1997",
+  "address": "000000000001",
+  "uart": {"baud": 2400, "parity": "E", "stop_bits": 1},
+  "timeout_ms": 1500,
+  "retries": 1,
+  "wake_bytes": 4,
+  "points": [
+    {"name": "example_energy", "di": "9010", "encoding": "bcd_le", "value_offset": 0, "value_bytes": 4, "scale": -2, "unit": "kWh"}
+  ]
+}

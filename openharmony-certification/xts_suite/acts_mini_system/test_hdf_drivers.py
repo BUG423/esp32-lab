@@ -182,7 +182,7 @@ class TestHdfDrivers(XtsTestCase):
         tx = b"\x01\x02\x03\x04"
         ret, rx = self.spi.transfer(tx)
         self.assert_equal(ret, HDF_SUCCESS)
-        self.assert_equal(len(rx), len(tx))
+        self.assert_equal(rx, tx, "Model loopback must preserve every byte")
         self.assert_false(self.spi.cs_asserted, "CS line must be de-asserted after transfer")
 
     def test_watchdog_timeout_config(self) -> None:

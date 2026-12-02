@@ -1,0 +1,32 @@
+[Unit]
+Description=MeterLink durable EMQX subscriber and continuity history
+After=network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=simple
+User=root
+Group=root
+WorkingDirectory=/root/workspace/meterlink-cloud
+ExecStart=/root/workspace/meterlink-cloud/.venv/bin/python -u /root/workspace/meterlink-cloud/collector.py run --data-dir /root/workspace/meterlink-cloud/data --retention-days 7 --raw-retention-days 3 --max-data-mb 2048 --min-free-mb 512
+Restart=always
+RestartSec=5
+TimeoutStopSec=30
+KillSignal=SIGTERM
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/root/workspace/meterlink-cloud/data
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+MemoryMax=512M
+TasksMax=32
+LimitNOFILE=1024
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=meterlink-collector
+
+[Install]
+WantedBy=multi-user.target

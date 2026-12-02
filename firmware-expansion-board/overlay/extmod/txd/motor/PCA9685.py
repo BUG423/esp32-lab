@@ -18,98 +18,70 @@
 # LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
+"""PCA9685 driver using MicroPython's machine.I2C interface (25 MHz oscillator)."""
 import time
-import math
+import struct
 
 
-# Registers/etc:
-PCA9685_ADDRESS    = 0x40
-MODE1              = 0x00
-MODE2              = 0x01
-SUBADR1            = 0x02
-SUBADR2            = 0x03
-SUBADR3            = 0x04
-PRESCALE           = 0xFE
-LED0_ON_L          = 0x06
-LED0_ON_H          = 0x07
-LED0_OFF_L         = 0x08
-LED0_OFF_H         = 0x09
-ALL_LED_ON_L       = 0xFA
-ALL_LED_ON_H       = 0xFB
-ALL_LED_OFF_L      = 0xFC
-ALL_LED_OFF_H      = 0xFD
-
-# Bits:
-RESTART            = 0x80
-SLEEP              = 0x10
-ALLCALL            = 0x01
-INVRT              = 0x10
-OUTDRV             = 0x04
+def software_reset(i2c):
+    i2c.writeto(0x00, b"\x06")
 
 
+class PCA9685:
+    def __init__(self, i2c, address=0x40):
+        self.i2c = i2c
+        self.address = address
+        self.reset()
 
-def software_reset(i2c=None, **kwargs):
-    """Sends a software reset (SWRST) command to all servo drivers on the bus."""
-    # Setup I2C interface for device 0x00 to talk to all of them.
-    if i2c is None:
-        import Adafruit_GPIO.I2C as I2C
-        i2c = I2C
-    self._device = i2c.get_i2c_device(0x00, **kwargs)
-    self._device.writeRaw8(0x06)  # SWRST
+    def _write(self, register, value):
+        self.i2c.writeto_mem(self.address, register, bytes((value,)))
 
+    def _read(self, register):
+        return self.i2c.readfrom_mem(self.address, register, 1)[0]
 
-class PCA9685(object):
-    """PCA9685 PWM LED/servo controller."""
+    def reset(self):
+        self._write(0x00, 0x20)  # auto-increment; oscillator running
+        self._write(0x01, 0x04)  # totem-pole outputs
 
-    def __init__(self, address=PCA9685_ADDRESS, i2c=None, **kwargs):
-        """Initialize the PCA9685."""
-        # Setup I2C interface for the device.
-        if i2c is None:
-            import Adafruit_GPIO.I2C as I2C
-            i2c = I2C
-        self._device = i2c.get_i2c_device(address, **kwargs)
-        self.set_all_pwm(0, 0)
-        self._device.write8(MODE2, OUTDRV)
-        self._device.write8(MODE1, ALLCALL)
-        time.sleep(0.005)  # wait for oscillator
-        mode1 = self._device.readU8(MODE1)
-        mode1 = mode1 & ~SLEEP  # wake up (reset sleep)
-        self._device.write8(MODE1, mode1)
-        time.sleep(0.005)  # wait for oscillator
+    def freq(self, hz=None):
+        if hz is None:
+            return 25000000 / (4096 * (self._read(0xFE) + 1))
+        if not 24 <= hz <= 1526:
+            raise ValueError("frequency must be 24..1526 Hz")
+        prescale = max(3, min(255, int(25000000 / (4096 * hz) + 0.5) - 1))
+        old = self._read(0x00)
+        self._write(0x00, (old & 0x7F) | 0x10)
+        self._write(0xFE, prescale)
+        self._write(0x00, old & ~0x10)
+        time.sleep_us(500)
+        self._write(0x00, (old & ~0x10) | 0xA0)
 
-    def set_pwm_freq(self, freq_hz):
-        """Set the PWM frequency to the provided value in hertz."""
-        prescaleval = 25000000.0    # 25MHz
-        prescaleval /= 4096.0       # 12-bit
-        prescaleval /= float(freq_hz)
-        prescaleval -= 1.0
-        print('Setting PWM frequency to {0} Hz'.format(freq_hz))
-        print('Estimated pre-scale: {0}'.format(prescaleval))
-        prescale = int(math.floor(prescaleval + 0.5))
-        print('Final pre-scale: {0}'.format(prescale))
-        oldmode = self._device.readU8(MODE1);
-        newmode = (oldmode & 0x7F) | 0x10    # sleep
-        self._device.write8(MODE1, newmode)  # go to sleep
-        self._device.write8(PRESCALE, prescale)
-        self._device.write8(MODE1, oldmode)
-        time.sleep(0.005)
-        self._device.write8(MODE1, oldmode | 0x80)
+    def pwm(self, channel, on=None, off=None):
+        if not 0 <= channel < 16:
+            raise ValueError("channel must be 0..15")
+        register = 0x06 + channel * 4
+        if on is None and off is None:
+            return struct.unpack("<HH", self.i2c.readfrom_mem(self.address, register, 4))
+        if on is None or off is None or not 0 <= on <= 4096 or not 0 <= off <= 4096:
+            raise ValueError("PWM counters must be 0..4096")
+        self.i2c.writeto_mem(self.address, register, struct.pack("<HH", on, off))
+
+    def duty(self, channel, value=None, invert=False):
+        if value is None:
+            on, off = self.pwm(channel)
+            value = 4095 if on & 4096 else (0 if off & 4096 else (off - on) & 4095)
+            return 4095 - value if invert else value
+        if not 0 <= value <= 4095:
+            raise ValueError("duty must be 0..4095")
+        value = 4095 - value if invert else value
+        self.pwm(channel, 4096 if value == 4095 else 0, 4096 if value == 0 else (0 if value == 4095 else int(value)))
+
+    def set_pwm_freq(self, hz):
+        self.freq(hz)
 
     def set_pwm(self, channel, on, off):
-        """Sets a single PWM channel."""
-        self._device.write8(LED0_ON_L+4*channel, on & 0xFF)
-        self._device.write8(LED0_ON_H+4*channel, on >> 8)
-        self._device.write8(LED0_OFF_L+4*channel, off & 0xFF)
-        self._device.write8(LED0_OFF_H+4*channel, off >> 8)
+        self.pwm(channel, on, off)
 
     def set_all_pwm(self, on, off):
-        """Sets all PWM channels."""
-        self._device.write8(ALL_LED_ON_L, on & 0xFF)
-        self._device.write8(ALL_LED_ON_H, on >> 8)
-        self._device.write8(ALL_LED_OFF_L, off & 0xFF)
-        self._device.write8(ALL_LED_OFF_H, off >> 8)
-    
-    def duty(self, channel, value):
-        """Set the PWM duty cycle for a channel."""
-        self.set_pwm(channel, 0, value)
-
+        for channel in range(16):
+            self.pwm(channel, on, off)

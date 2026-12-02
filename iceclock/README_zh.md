@@ -1,5 +1,7 @@
 # ❄️ IceClock
 
+> 2026-10-15 更新：RTC 改存 UTC，旧设备升级后需先完成一次 NTP 校时。新的配置入口为根目录 `./build_all.sh iceclock --menuconfig`；最新边界与验收见 [主说明](README.md) 和 [核对记录](../docs/refactor-review-2026-10-15.md)。
+
 [![ESP32-S3](https://img.shields.io/badge/MCU-ESP32--S3-E7352C)](https://www.espressif.com/zh-hans/products/socs/esp32-s3)
 [![ESP-IDF 5.5](https://img.shields.io/badge/ESP--IDF-5.5-E7352C)](https://docs.espressif.com/projects/esp-idf/)
 [![显示](https://img.shields.io/badge/显示-HUB75-38BDF8)](./docs/architecture.md)

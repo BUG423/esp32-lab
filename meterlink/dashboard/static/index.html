@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111d35"><meta name="description" content="MeterLink 设备采样、MQTT上传与云端接收的实时观测页面">
+  <title>MeterLink · 设备观测</title><link rel="stylesheet" href="style.css"><script src="app.js" defer></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <a class="brand" href="./" aria-label="MeterLink 首页"><span class="brand-mark">M<span></span></span><span>MeterLink<small>设备观测工作台</small></span></a>
+    <div class="side-section">工作空间</div>
+    <div class="side-active"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-7 4 14 3-7h4"/></svg>实时监控<span class="live-pill">LIVE</span></div>
+    <div class="side-section devices-label">采集设备 <span id="device-count">—</span></div>
+    <nav id="devices" aria-label="切换采集设备"><div class="sidebar-loading">正在连接云端记录…</div></nav>
+    <div class="side-bottom"><span class="server-icon">▤</span><div>阿里云 · 自建 MQTT<small>Eclipse Mosquitto</small></div><span class="small-dot" id="server-dot"></span></div>
+  </aside>
+  <div class="workspace">
+    <header class="topbar"><div class="breadcrumb">工作空间 <span>/</span> <strong>实时监控</strong></div><div class="topbar-right"><span class="readonly">只读演示</span><span id="clock">北京时间</span></div></header>
+    <main>
+      <div class="page-heading"><div><div class="eyebrow">设备运行概览</div><h1 id="device-name">设备观测</h1><p id="device-subtitle">读取云端已保存的真实采样与运行记录</p></div><div class="page-actions"><span id="health" class="status" data-state="pending">等待云端数据</span><button id="refresh" class="button icon-button" aria-label="立即刷新" title="立即刷新"><svg viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5M6 7a7 7 0 0 1 12-1l2 2M4 16l2 2a7 7 0 0 0 12-1"/></svg></button><button id="pause" class="button">暂停刷新</button></div></div>
+      <div id="notice" class="notice" hidden role="status"></div>
+      <div class="metric-grid">
+        <section class="metric"><div class="metric-label"><span id="value0-label">寄存器 0 · 原始值</span><span class="metric-symbol blue">R0</span></div><div class="metric-value"><span id="value0">—</span><small id="unit0"></small></div><div id="value0-note" class="metric-note">等待真实采样</div></section>
+        <section class="metric"><div class="metric-label"><span id="value1-label">寄存器 1 · 原始值</span><span class="metric-symbol teal">R1</span></div><div class="metric-value"><span id="value1">—</span><small id="unit1"></small></div><div id="value1-note" class="metric-note">等待真实采样</div></section>
+        <section class="metric"><div class="metric-label"><span>有效采样频率</span><svg class="metric-icon" viewBox="0 0 24 24"><path d="M3 13h4l3-8 4 14 3-6h4"/></svg></div><div class="metric-value"><span id="sampling-rate">—</span><small>Hz</small></div><div id="sampling-note" class="metric-note">与批量上传频率分别计算</div></section>
+        <section class="metric"><div class="metric-label"><span>本次启动已入库</span><svg class="metric-icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg></div><div class="metric-value"><span id="current-count">—</span><small>组</small></div><div id="current-note" class="metric-note">按设备、启动标识和序号去重</div></section>
+      </div>
+      <section class="panel storage-panel" aria-label="设备离线缓存"><div><h2>离线缓存 <span class="soft-tag" id="storage-state">等待状态</span></h2><p id="storage-note">设备尚未上报缓存状态</p></div><div class="storage-numbers"><strong id="storage-used">—</strong><span id="storage-remaining">剩余时长待估算</span><progress id="storage-progress" value="0" max="1" aria-label="缓存占用"></progress></div></section>
+      <section class="panel trend-panel">
+        <div class="panel-heading"><div><h2>采样趋势 <span class="soft-tag">本次启动</span></h2><p id="chart-description">真实采样时间 · 分桶均值及最小/最大范围</p></div><div class="chart-actions"><div class="segmented" id="windows" aria-label="图表时间窗口"><button data-window="300">5 分钟</button><button data-window="900" class="selected">15 分钟</button><button data-window="3600">1 小时</button></div><button class="button" id="export">导出图表数据</button></div></div>
+        <div class="charts"><div class="chart"><div class="chart-heading"><span><i class="legend blue-bg"></i><strong id="chart0-label">寄存器 0</strong></span><span id="chart0-range">—</span></div><div class="plot" id="chart0"><div class="empty-chart">连接云端后显示采样曲线</div></div><div class="chart-readout" id="readout0">移动到曲线可查看该时间段的真实数值</div></div><div class="chart"><div class="chart-heading"><span><i class="legend teal-bg"></i><strong id="chart1-label">寄存器 1</strong></span><span id="chart1-range">—</span></div><div class="plot" id="chart1"><div class="empty-chart">连接云端后显示采样曲线</div></div><div class="chart-readout" id="readout1">移动到曲线可查看该时间段的真实数值</div></div></div>
+        <div class="chart-footer"><span id="chart-window">—</span><button class="text-button" id="history" hidden>查看末次采样窗口</button><span id="chart-points">缺失时间段不连线</span></div>
+      </section>
+      <div class="detail-grid">
+        <section class="panel"><div class="panel-heading compact"><div><h2>链路与完整性</h2><p>采样、上传、接收分别观察</p></div><span class="soft-tag">实时记录</span></div><div class="link-path"><span>设备采样</span><i></i><span>4G / MQTT</span><i></i><span>云端入库</span></div><div class="integrity-grid"><div><span>本次启动未补齐</span><strong id="current-missing">—</strong><small>序号</small></div><div><span>历史启动未补齐</span><strong id="historic-missing">—</strong><small>序号</small></div></div><dl class="facts"><div><dt>最近一次接收</dt><dd id="receive-age">—</dd></div><div><dt>上传消息间隔</dt><dd id="batch-period">—</dd></div><div><dt>启动标识</dt><dd class="mono" id="boot-id">—</dd></div><div><dt>历史累计入库</dt><dd id="total-count">—</dd></div><div><dt>最近采样时间</dt><dd id="latest-sample">—</dd></div></dl><div class="outage-summary"><span id="outage-title">最近一次接收空窗</span><strong id="outage-duration">—</strong><p id="outage-window">等待云端记录</p><small id="outage-confirmation"></small></div></section>
+        <section class="panel"><div class="panel-heading compact"><div><h2>运行事件</h2><p>接收空窗、恢复与启动记录</p></div><select id="event-filter" aria-label="筛选运行事件"><option value="important">关键事件</option><option value="all">全部事件</option><option value="gap">中断与恢复</option><option value="boot">设备启动</option></select></div><div class="event-list" id="events"><div class="empty-state">等待运行记录</div></div></section>
+      </div>
+      <section class="panel records-panel"><div class="panel-heading"><div><h2>最新采样记录</h2><p id="records-description">云端实际保存的原始数据</p></div><span id="sample-count" class="soft-tag">—</span></div><div class="table-scroll"><table><thead><tr><th>序号</th><th>采样时间 · 北京时间</th><th id="column0">寄存器 0</th><th id="column1">寄存器 1</th><th>云端接收时间</th></tr></thead><tbody id="samples"><tr><td colspan="5" class="table-empty">等待真实采样数据</td></tr></tbody></table></div></section>
+      <section class="panel gap-panel"><div class="panel-heading compact"><div><h2>未补齐序号记录</h2><p>已补传及仅被保留策略清理的数据，不会重复算作缺失</p></div><span class="soft-tag" id="gap-count">—</span></div><div class="table-scroll"><table><thead><tr><th>所属启动</th><th>序号范围</th><th>未收到数量</th><th>首次发现 · 北京时间</th></tr></thead><tbody id="gaps"><tr><td colspan="4" class="table-empty">等待缺口记录</td></tr></tbody></table></div></section>
+      <footer><span id="updated">等待云端响应</span><span>每 5 秒刷新 · 明细最长保留 7 天 · 接收空窗不能单独证明设备断电</span></footer>
+    </main>
+  </div>
+  <dialog id="access-dialog"><form id="access-form"><div class="dialog-mark">M</div><h2>打开设备观测</h2><p>请输入只读访问密钥。页面仅查询云端记录，不控制采集设备。</p><label for="access-key">访问密钥</label><input type="password" id="access-key" autocomplete="off" required placeholder="粘贴只读访问密钥"><p id="access-error" role="alert"></p><button type="submit" class="primary-button">查看实时数据</button></form></dialog>
+</body></html>

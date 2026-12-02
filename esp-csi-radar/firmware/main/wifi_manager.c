@@ -3,6 +3,7 @@
  */
 
 #include <string.h>
+#include <stdio.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "freertos/event_groups.h"
@@ -31,14 +32,8 @@ static void wifi_event_handler(void *arg, esp_event_base_t base,
     if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START) {
         esp_wifi_connect();
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
-        static int s_retry = 0;
-        if (s_retry < WIFI_MAX_RETRY) {
-            esp_wifi_connect();
-            s_retry++;
-            ESP_LOGW(TAG, "retry connect (%d/%d)", s_retry, WIFI_MAX_RETRY);
-        } else {
-            xEventGroupSetBits(s_wifi_events, WIFI_FAIL_BIT);
-        }
+        xEventGroupClearBits(s_wifi_events, WIFI_CONNECTED_BIT);
+        esp_wifi_connect(); /* Continue after router loss; startup timeout is not terminal. */
     } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
         ip_event_got_ip_t *event = (ip_event_got_ip_t *)data;
         snprintf(s_ip_str, sizeof(s_ip_str), IPSTR, IP2STR(&event->ip_info.ip));
@@ -50,6 +45,7 @@ static void wifi_event_handler(void *arg, esp_event_base_t base,
 esp_err_t wifi_manager_start(void)
 {
     s_wifi_events = xEventGroupCreate();
+    if (!s_wifi_events) return ESP_ERR_NO_MEM;
 
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
@@ -68,7 +64,7 @@ esp_err_t wifi_manager_start(void)
             sizeof(wifi_cfg.sta.ssid));
     strncpy((char *)wifi_cfg.sta.password, CONFIG_CSI_RADAR_WIFI_PASSWORD,
             sizeof(wifi_cfg.sta.password));
-    wifi_cfg.sta.threshold.authmode = WIFI_AUTH_WPA2_PSK;
+    wifi_cfg.sta.threshold.authmode = CONFIG_CSI_RADAR_WIFI_PASSWORD[0] ? WIFI_AUTH_WPA2_PSK : WIFI_AUTH_OPEN;
     wifi_cfg.sta.pmf_cfg.capable = true;
     wifi_cfg.sta.pmf_cfg.required = false;
 
